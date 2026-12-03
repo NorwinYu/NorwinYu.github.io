@@ -113,7 +113,7 @@
             <tr><th scope="row">雾谷农庄</th><td data-label="Tests">No-Blender vs Blender pipeline</td><td data-label="Model">DeepSeek Flash</td><td data-label="Leverage">Procedural models, weather, audio; no external assets</td></tr>
             <tr><th scope="row">机场大亨 3D</th><td data-label="Tests">DeepSeek Flash + DSH + Godot engine path</td><td data-label="Model">DeepSeek Flash + DSH</td><td data-label="Leverage">Godot 4.6 / GDScript; procedural meshes and audio</td></tr>
             <tr><th scope="row">NEON BREACH</th><td data-label="Tests">No-harness control run</td><td data-label="Model">DeepSeek V4.1 Flash</td><td data-label="Leverage">Pure API, no skill; native WebGL; procedural assets</td></tr>
-            <tr><th scope="row">明宫三维</th><td data-label="Tests">Quantised local vs original vs Fable 5.2</td><td data-label="Model">DeepSeek-V4.1-Flash-1017 · Maya-XS · Fable 5.2</td><td data-label="Leverage">One Chinese prompt; single-file WebGL2; no skill</td></tr>
+            <tr><th scope="row">明宫三维</th><td data-label="Tests">One brief through five builds</td><td data-label="Model">1017 · Maya-XS · Fable 5.2 · MiniMax M4 · Qwen4-Max</td><td data-label="Leverage">One Chinese prompt; single-file WebGL2; no skill</td></tr>
             <tr><th scope="row">MiniDSH</th><td data-label="Tests">Agent harness parity</td><td data-label="Model">Not recorded</td><td data-label="Leverage">Python 3.9+ · zero core deps · MockModel + DeepSeek adapter</td></tr>
             <tr><th scope="row">NorMark</th><td data-label="Tests">Desktop coding app</td><td data-label="Model">Not recorded</td><td data-label="Leverage">Electron / React / CodeMirror</td></tr>
             <tr><th scope="row">sensorium</th><td data-label="Tests">Reading hardware without a subprocess</td><td data-label="Model">DeepSeek Flash</td><td data-label="Leverage">Rust · ratatui · NVML in-process</td></tr>
@@ -366,8 +366,8 @@
 
         <article class="comparison-run" id="ming-palace">
           <div class="comparison-run-head">
-            <div><p class="section-kicker">Run 03 / Model &amp; generation</p><h3>One brief, three builders.</h3></div>
-            <p>The same Ming palace brief through three systems: a locally served Maya-XS quantisation, the hosted original checkpoint, and Fable 5.2 writing a new single-file build from scratch.</p>
+            <div><p class="section-kicker">Run 03 / Model &amp; generation</p><h3>One brief, five builders.</h3></div>
+            <p>The same Ming palace brief through five systems: a locally served Maya-XS quantisation, the hosted original checkpoint, Fable 5.2 writing a new single-file build from scratch, and single-file takes from MiniMax M4 and Qwen4-Max. Three are pictured; all five run.</p>
           </div>
           <div class="comparison-pair is-triple">
             <figure class="comparison-panel">
@@ -384,8 +384,8 @@
             </figure>
           </div>
           <div class="comparison-run-foot">
-            <div class="work-links"><a href="https://norwinyu.github.io/deepseek-flash-1017-ming-palace/local/" target="_blank" rel="noopener">Local build <span aria-hidden="true">↗</span></a><a href="https://norwinyu.github.io/deepseek-flash-1017-ming-palace/" target="_blank" rel="noopener">Online build <span aria-hidden="true">↗</span></a><a href="https://norwinyu.github.io/deepseek-flash-1017-ming-palace/fable/" target="_blank" rel="noopener">Fable 5.2 build <span aria-hidden="true">↗</span></a><a href="/en/blog/two-taihe-halls.html">Compare in journal <span aria-hidden="true">→</span></a></div>
-            <p class="work-muted">Three builds from one brief; not a controlled model benchmark. The journal explains what is and is not comparable.</p>
+            <div class="work-links"><a href="https://norwinyu.github.io/deepseek-flash-1017-ming-palace/local/" target="_blank" rel="noopener">Local build <span aria-hidden="true">↗</span></a><a href="https://norwinyu.github.io/deepseek-flash-1017-ming-palace/" target="_blank" rel="noopener">Online build <span aria-hidden="true">↗</span></a><a href="https://norwinyu.github.io/deepseek-flash-1017-ming-palace/fable/" target="_blank" rel="noopener">Fable 5.2 build <span aria-hidden="true">↗</span></a><a href="https://norwinyu.github.io/deepseek-flash-1017-ming-palace/minimax-m4/" target="_blank" rel="noopener">MiniMax M4 build <span aria-hidden="true">↗</span></a><a href="https://norwinyu.github.io/deepseek-flash-1017-ming-palace/qwen4-max/" target="_blank" rel="noopener">Qwen4-Max build <span aria-hidden="true">↗</span></a><a href="/en/blog/two-taihe-halls.html">Compare in journal <span aria-hidden="true">→</span></a></div>
+            <p class="work-muted">Five builds from one brief, three shown above; not a controlled model benchmark. The journal explains what is and is not comparable.</p>
           </div>
         </article>
         <article class="comparison-run" id="harvest">

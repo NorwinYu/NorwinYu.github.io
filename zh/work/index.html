@@ -113,7 +113,7 @@
             <tr><th scope="row">雾谷农庄</th><td data-label="测什么">无 Blender vs Blender 管线</td><td data-label="模型">DeepSeek Flash</td><td data-label="杠杆">程序化模型、天气、音频；无外部素材</td></tr>
             <tr><th scope="row">机场大亨 3D</th><td data-label="测什么">DeepSeek Flash + DSH + Godot 引擎路线</td><td data-label="模型">DeepSeek Flash + DSH</td><td data-label="杠杆">Godot 4.6 / GDScript；程序化网格与音频</td></tr>
             <tr><th scope="row">NEON BREACH</th><td data-label="测什么">无 harness 对照组</td><td data-label="模型">DeepSeek V4.1 Flash</td><td data-label="杠杆">纯 API，无 skill；原生 WebGL；程序化素材</td></tr>
-            <tr><th scope="row">明宫三维</th><td data-label="测什么">量化版 vs 原版 vs Fable 5.2</td><td data-label="模型">DeepSeek-V4.1-Flash-1017 · Maya-XS · Fable 5.2</td><td data-label="杠杆">一句中文 prompt；单文件 WebGL2；无 skill</td></tr>
+            <tr><th scope="row">明宫三维</th><td data-label="测什么">一份 brief 的五个构建</td><td data-label="模型">1017 · Maya-XS · Fable 5.2 · MiniMax M4 · Qwen4-Max</td><td data-label="杠杆">一句中文 prompt；单文件 WebGL2；无 skill</td></tr>
             <tr><th scope="row">MiniDSH</th><td data-label="测什么">Agent harness 对齐</td><td data-label="模型">未记录</td><td data-label="杠杆">Python 3.9+ · 核心零依赖 · MockModel + DeepSeek 适配器</td></tr>
             <tr><th scope="row">NorMark</th><td data-label="测什么">桌面编程应用</td><td data-label="模型">未记录</td><td data-label="杠杆">Electron / React / CodeMirror</td></tr>
             <tr><th scope="row">sensorium</th><td data-label="测什么">不起子进程读硬件</td><td data-label="模型">DeepSeek Flash</td><td data-label="杠杆">Rust · ratatui · 进程内 NVML</td></tr>
@@ -366,8 +366,8 @@
 
         <article class="comparison-run" id="ming-palace">
           <div class="comparison-run-head">
-            <div><p class="section-kicker">Run 03 / 模型与生成</p><h3>同一份 brief，三次生成。</h3></div>
-            <p>同一份明宫 brief，交给三套系统：本地跑的 Maya-XS 量化版、线上的原版 checkpoint，以及从零写一个单文件构建的 Fable 5.2。</p>
+            <div><p class="section-kicker">Run 03 / 模型与生成</p><h3>同一份 brief，五次生成。</h3></div>
+            <p>同一份明宫 brief，交给五套系统：本地跑的 Maya-XS 量化版、线上的原版 checkpoint、从零写一个单文件构建的 Fable 5.2，以及 MiniMax M4 与 Qwen4-Max 各自的单文件版本。上图三个，五个都能打开。</p>
           </div>
           <div class="comparison-pair is-triple">
             <figure class="comparison-panel">
@@ -384,8 +384,8 @@
             </figure>
           </div>
           <div class="comparison-run-foot">
-            <div class="work-links"><a href="https://norwinyu.github.io/deepseek-flash-1017-ming-palace/local/" target="_blank" rel="noopener">本地版 <span aria-hidden="true">↗</span></a><a href="https://norwinyu.github.io/deepseek-flash-1017-ming-palace/" target="_blank" rel="noopener">线上版 <span aria-hidden="true">↗</span></a><a href="https://norwinyu.github.io/deepseek-flash-1017-ming-palace/fable/" target="_blank" rel="noopener">Fable 5.2 版 <span aria-hidden="true">↗</span></a><a href="/blog/two-taihe-halls.html">日志里的对比 <span aria-hidden="true">→</span></a></div>
-            <p class="work-muted">同一份 brief 的三个构建；不是受控的模型 benchmark。哪些能比、哪些不能比，写在日志里。</p>
+            <div class="work-links"><a href="https://norwinyu.github.io/deepseek-flash-1017-ming-palace/local/" target="_blank" rel="noopener">本地版 <span aria-hidden="true">↗</span></a><a href="https://norwinyu.github.io/deepseek-flash-1017-ming-palace/" target="_blank" rel="noopener">线上版 <span aria-hidden="true">↗</span></a><a href="https://norwinyu.github.io/deepseek-flash-1017-ming-palace/fable/" target="_blank" rel="noopener">Fable 5.2 版 <span aria-hidden="true">↗</span></a><a href="https://norwinyu.github.io/deepseek-flash-1017-ming-palace/minimax-m4/" target="_blank" rel="noopener">MiniMax M4 版 <span aria-hidden="true">↗</span></a><a href="https://norwinyu.github.io/deepseek-flash-1017-ming-palace/qwen4-max/" target="_blank" rel="noopener">Qwen4-Max 版 <span aria-hidden="true">↗</span></a><a href="/blog/two-taihe-halls.html">日志里的对比 <span aria-hidden="true">→</span></a></div>
+            <p class="work-muted">同一份 brief 的五个构建，上图三个；不是受控的模型 benchmark。哪些能比、哪些不能比，写在日志里。</p>
           </div>
         </article>
         <article class="comparison-run" id="harvest">
