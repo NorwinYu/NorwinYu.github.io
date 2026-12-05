@@ -1773,6 +1773,13 @@ body {
   gap: 16px;
 }
 
+/* Two 3D study tools: wide enough that their UI screenshots stay readable. */
+.home-learn-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
 .home-work-card {
   border: 1px solid var(--line-strong);
   background: var(--card);
@@ -3984,4 +3991,10 @@ html {
   line-height: 1.2;
   text-transform: uppercase;
   color: #cfc2ad;
+}
+
+@media (max-width: 940px) {
+  .home-learn-grid {
+    grid-template-columns: 1fr;
+  }
 }
