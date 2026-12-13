@@ -83,7 +83,7 @@
         <p class="section-kicker">Experiments / 2026</p>
         <h1>Experiments in code.</h1>
         <p class="page-lede">Games are one probe, coding tools are another, and the rig itself is the third. All of them test how far an LLM can carry a real production pipeline — generated assets, code, UI, verification and deployment — and where a human still has to intervene.</p>
-        <div class="page-meta"><span><i></i>07 game probes</span><span>02 comparisons</span><span>04 coding tools</span><span>05 workloads</span><span>Live / source linked</span></div>
+        <div class="page-meta"><span><i></i>08 game probes</span><span>02 comparisons</span><span>06 coding tools</span><span>05 workloads</span><span>Live / source linked</span></div>
       </div>
     </header>
 
@@ -105,6 +105,7 @@
           <caption class="sr-only">Experiment map: projects and the variable each one tests</caption>
           <thead><tr><th scope="col">Experiment</th><th scope="col">What it tests</th><th scope="col">Model</th><th scope="col">Leverage</th></tr></thead>
           <tbody>
+            <tr><th scope="row">铸星</th><td data-label="Tests">Open-world action loop</td><td data-label="Model">Not recorded</td><td data-label="Leverage">Code/systems; generated mechs and weather; trailer pipeline</td></tr>
             <tr><th scope="row">魔都夜行</th><td data-label="Tests">OSM city plus a night simulation</td><td data-label="Model">DeepSeek Flash → Fable 5.2 + Opus 5.5</td><td data-label="Leverage">Code/systems; OSM pipeline; single-file build</td></tr>
             <tr><th scope="row">青云渡</th><td data-label="Tests">Open-world 3D shipped as two files</td><td data-label="Model">Fable 5.2 + Opus 5.5</td><td data-label="Leverage">Code/systems/UI; runtime-generated art and audio; node:test</td></tr>
             <tr><th scope="row">ECHO ZERO</th><td data-label="Tests">Full narrative pipeline + added voice layer</td><td data-label="Model">DeepSeek Flash + MiniMax H3</td><td data-label="Leverage">Code/UI/audio; generated art, video, music; Edge TTS</td></tr>
@@ -118,8 +119,12 @@
             <tr><th scope="row">NorMark</th><td data-label="Tests">Desktop coding app</td><td data-label="Model">Not recorded</td><td data-label="Leverage">Electron / React / CodeMirror</td></tr>
             <tr><th scope="row">sensorium</th><td data-label="Tests">Reading hardware without a subprocess</td><td data-label="Model">DeepSeek Flash</td><td data-label="Leverage">Rust · ratatui · NVML in-process</td></tr>
             <tr><th scope="row">RoomTessera 3D</th><td data-label="Tests">Spatial tooling</td><td data-label="Model">DeepSeek Flash</td><td data-label="Leverage">Code/UI/tests; procedural geometry</td></tr>
+            <tr><th scope="row">InterviewForge</th><td data-label="Tests">Local-first agent product</td><td data-label="Model">Not recorded</td><td data-label="Leverage">React 19 · Hono · SQLite; BM25 + vector retrieval; provenance</td></tr>
+            <tr><th scope="row">JSA OS</th><td data-label="Tests">OS concepts you can inspect</td><td data-label="Model">Not recorded</td><td data-label="Leverage">Kernel, VFS, syscalls, 4 KiB blocks; event-bus inspector</td></tr>
             <tr><th scope="row">MiniMax H3 TP2</th><td data-label="Tests">Multi-GPU leverage on 22 GB cards</td><td data-label="Model">DeepSeek Flash</td><td data-label="Leverage">Tensor parallel node, one host thread per rank</td></tr>
             <tr><th scope="row">dsh-quota</th><td data-label="Tests">Tooling / route-aware state</td><td data-label="Model">DeepSeek V4.1 Flash</td><td data-label="Leverage">Code/tests/docs; config-driven adapters</td></tr>
+            <tr><th scope="row">AI 脉络</th><td data-label="Tests">Teaching a history as a space</td><td data-label="Model">Not recorded</td><td data-label="Leverage">83 chapters on a 3D timeline</td></tr>
+            <tr><th scope="row">八股图谱</th><td data-label="Tests">Interview prep as a map</td><td data-label="Model">Not recorded</td><td data-label="Leverage">66 chapters · 12 tracks · question cards</td></tr>
           </tbody>
         </table>
         <p class="table-note"><span>How to read it</span>The matrix is the experiment design. The case notes below are the evidence: what was built, what was generated, and where the handoff broke.</p>
@@ -143,11 +148,33 @@
     </section>
 
     <div class="wrap section-head work-section-head">
-      <div class="section-heading"><p class="section-kicker">01 / Game probes</p><h2>Thirteen game builds, seven deep probes.</h2></div>
-      <p class="section-intro">Seven detailed game probes here; six more builds are paired in Comparisons below.</p>
+      <div class="section-heading"><p class="section-kicker">01 / Game probes</p><h2>Fourteen game builds, eight deep probes.</h2></div>
+      <p class="section-intro">Eight detailed game probes here; six more builds are paired in Comparisons below.</p>
     </div>
 
     <div class="wrap">
+      <article class="work-case" id="starforge">
+        <div class="work-case-media"><img decoding="async" src="../assets/img/demo-starforge-case.jpg" alt="Starforge: an aurora over a ringed planet above a spire, framed by the game HUD." width="1280" height="800" loading="eager"></div>
+        <div class="work-case-copy">
+          <h2>铸星 <span>Starforge / open-world action</span></h2>
+          <p>An open-world action game on a frozen colony world: break the crystalline beasts, forge their parts into your body, and take the planet back one region at a time. Act one runs from the tutorial to a boss fight and an ascent cutscene.</p>
+          <ul>
+            <li>WebGPU renderer with a WebGL2 fallback; the base, the mechs and the weather are generated in code, with no external art.</li>
+            <li>Build, mine, craft and command units; the seamless ascent, orbit arena and star-system map are a first slice or still only designed.</li>
+            <li>Ships with a 136-second trailer cut from the game's own frames.</li>
+          </ul>
+          <dl class="work-specs">
+            <div><dt>Scope</dt><dd>Act one playable · act two first slice</dd></div>
+            <div><dt>Renderer</dt><dd>WebGPU / WebGL2</dd></div>
+            <div><dt>Build</dt><dd>Vite · Pages from CI</dd></div>
+            <div><dt>Status</dt><dd>0.1.0 · alpha</dd></div>
+            <div><dt>Limits</dt><dd>Needs WebGPU for the full renderer</dd></div>
+            <div><dt>Trailer</dt><dd>136 s · 25 shots · 26 MB</dd></div>
+          </dl>
+          <div class="work-links"><a href="https://norwinyu.github.io/starforge/" target="_blank" rel="noopener">Play online <span aria-hidden="true">↗</span></a><a href="https://norwinyu.github.io/starforge/trailer.html" target="_blank" rel="noopener">Trailer <span aria-hidden="true">↗</span></a><a href="https://github.com/NorwinYu/starforge" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a></div>
+        </div>
+      </article>
+
       <article class="work-case" id="modu-night-walk">
         <div class="work-case-media"><img decoding="async" src="../assets/img/demo-modu-nightwalk-street.jpg" alt="A pedestrian with an umbrella beside a stopped car on a rain-soaked street at night" width="864" height="540" loading="eager"></div>
         <div class="work-case-copy">
@@ -417,6 +444,24 @@
         <p class="section-intro">Coding experiments are not side quests. They are where the model work becomes inspectable: the harness itself, local-first documents, spatial editing and quota state.</p>
       </div>
       <div class="wrap coding-grid">
+        <article class="coding-card" id="interviewforge">
+          <div class="coding-visual">
+            <img decoding="async" src="../assets/img/demo-interviewforge.jpg" alt="InterviewForge documentation site: hero with the project name and six capability cards." width="1280" height="800" loading="lazy">
+          </div>
+          <div class="coding-body">
+            <p class="demo-kicker">Product tool · React + Hono</p>
+            <h3>InterviewForge</h3>
+            <p>A local-first AI interview studio: a real agent kernel with an append-only event log, hybrid BM25 and vector retrieval, and provenance from every claim back to the source passage.</p>
+            <p class="model-line"><span>Stack</span>React 19 · Hono · SQLite · local models</p>
+            <dl class="demo-specs">
+              <div><dt>Scope</dt><dd>8 agents · 15 tools</dd></div>
+              <div><dt>Retrieval</dt><dd>BM25 + vector · recall@5 81%</dd></div>
+              <div><dt>Status</dt><dd>Docs published</dd></div>
+            </dl>
+            <div class="demo-foot"><span>Local-first</span><a href="https://norwinyu.github.io/InterviewForge/" target="_blank" rel="noopener">Docs <span aria-hidden="true">↗</span></a></div>
+          </div>
+        </article>
+
         <article class="coding-card" id="minidsh">
           <div class="coding-visual terminal">
             <div class="term-window">
@@ -603,6 +648,31 @@
       </div>
     </section>
 
+
+    <section class="section" aria-labelledby="study-title">
+      <div class="wrap section-head">
+        <div class="section-heading"><p class="section-kicker">05 / Study builds</p><h2 id="study-title">Knowledge you can walk through.</h2></div>
+        <p class="section-intro">Three builds whose product is understanding rather than a score: an operating system you can inspect, a deep-learning timeline, and a map of the Java backend interview surface.</p>
+      </div>
+      <div class="wrap comparison-pair is-triple">
+        <figure class="comparison-panel">
+          <div class="comparison-panel-media"><img decoding="async" src="../assets/img/demo-jsa-os-panel.jpg" alt="JSA OS: a desktop with a dock and an inspector listing disks, interrupts, processes and syscalls." width="960" height="600" loading="lazy"></div>
+          <figcaption><span class="panel-label">A / Systems</span><strong>JSA OS</strong><span>Kernel · VFS · 4 KiB blocks · inspector</span></figcaption>
+        </figure>
+        <figure class="comparison-panel">
+          <div class="comparison-panel-media"><img decoding="async" src="../assets/img/demo-ai-relearn-panel.jpg" alt="AI Relearn: a 3D timeline of deep learning nodes with a chapter list and notes." width="960" height="600" loading="lazy"></div>
+          <figcaption><span class="panel-label">B / AI history</span><strong>AI 脉络</strong><span>83 chapters · 4 views · notes per node</span></figcaption>
+        </figure>
+        <figure class="comparison-panel">
+          <div class="comparison-panel-media"><img decoding="async" src="../assets/img/demo-java-interview-panel.jpg" alt="Java Interview 3D: chapter tracks, a 3D chapter map and interview notes." width="960" height="600" loading="lazy"></div>
+          <figcaption><span class="panel-label">C / Java backend</span><strong>八股图谱</strong><span>66 chapters · 12 tracks · question cards</span></figcaption>
+        </figure>
+      </div>
+      <div class="wrap study-links">
+        <div class="work-links"><a href="https://norwinyu.github.io/jsa-os/" target="_blank" rel="noopener">JSA OS <span aria-hidden="true">↗</span></a><a href="https://norwinyu.github.io/ai-relearn-3d/" target="_blank" rel="noopener">AI 脉络 <span aria-hidden="true">↗</span></a><a href="https://norwinyu.github.io/java-interview-3d/" target="_blank" rel="noopener">八股图谱 <span aria-hidden="true">↗</span></a></div>
+        <p class="work-muted">All three are open in a browser tab; none of them is a benchmark. They exist because a list is a worse way to learn a machine than a thing you can poke.</p>
+      </div>
+    </section>
 
   </main>
 

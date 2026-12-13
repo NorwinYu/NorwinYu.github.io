@@ -83,7 +83,7 @@
         <p class="section-kicker">实验 / 2026</p>
         <h1>代码里的实验。</h1>
         <p class="page-lede">游戏是一组探针，编程工具是另一组，机器本身是第三组。它们都在问同一条真实的生产管线——生成素材、代码、UI、验证和部署——LLM 能推多远，以及人还必须在哪一步介入。</p>
-        <div class="page-meta"><span><i></i>07 个游戏探针</span><span>02 组对比</span><span>04 个编程工具</span><span>05 类工作负载</span><span>在线 / 附源码</span></div>
+        <div class="page-meta"><span><i></i>08 个游戏探针</span><span>02 组对比</span><span>06 个编程工具</span><span>05 类工作负载</span><span>在线 / 附源码</span></div>
       </div>
     </header>
 
@@ -105,6 +105,7 @@
           <caption class="sr-only">实验地图：各项目及其被测的那个变量</caption>
           <thead><tr><th scope="col">实验</th><th scope="col">测什么</th><th scope="col">模型</th><th scope="col">杠杆</th></tr></thead>
           <tbody>
+            <tr><th scope="row">铸星</th><td data-label="测什么">开放世界的动作循环</td><td data-label="模型">未记录</td><td data-label="杠杆">代码/系统；程序化机甲与天气；宣传片流水线</td></tr>
             <tr><th scope="row">魔都夜行</th><td data-label="测什么">OSM 城市 + 一夜模拟</td><td data-label="模型">DeepSeek Flash → Fable 5.2 + Opus 5.5</td><td data-label="杠杆">代码/系统；OSM 管线；单文件构建</td></tr>
             <tr><th scope="row">青云渡</th><td data-label="测什么">无外部素材的开放世界 3D</td><td data-label="模型">Fable 5.2 + Opus 5.5</td><td data-label="杠杆">代码/系统/UI；运行时生成美术与音频；node:test</td></tr>
             <tr><th scope="row">ECHO ZERO</th><td data-label="测什么">完整叙事管线 + 追加的语音层</td><td data-label="模型">DeepSeek Flash + MiniMax H3</td><td data-label="杠杆">代码/UI/音频；生成美术、视频、音乐；Edge TTS</td></tr>
@@ -118,8 +119,12 @@
             <tr><th scope="row">NorMark</th><td data-label="测什么">桌面编程应用</td><td data-label="模型">未记录</td><td data-label="杠杆">Electron / React / CodeMirror</td></tr>
             <tr><th scope="row">sensorium</th><td data-label="测什么">不起子进程读硬件</td><td data-label="模型">DeepSeek Flash</td><td data-label="杠杆">Rust · ratatui · 进程内 NVML</td></tr>
             <tr><th scope="row">RoomTessera 3D</th><td data-label="测什么">空间工具</td><td data-label="模型">DeepSeek Flash</td><td data-label="杠杆">代码/UI/测试；程序化几何</td></tr>
+            <tr><th scope="row">InterviewForge</th><td data-label="测什么">本地优先的 agent 产品</td><td data-label="模型">未记录</td><td data-label="杠杆">React 19 · Hono · SQLite；BM25 + 向量检索；可溯源</td></tr>
+            <tr><th scope="row">JSA OS</th><td data-label="测什么">可以拆开看的操作系统</td><td data-label="模型">未记录</td><td data-label="杠杆">内核、VFS、系统调用、4 KiB 块；事件总线检查器</td></tr>
             <tr><th scope="row">MiniMax H3 TP2</th><td data-label="测什么">22 GB 卡上的多卡杠杆</td><td data-label="模型">DeepSeek Flash</td><td data-label="杠杆">张量并行节点，每个 rank 一个 host 线程</td></tr>
             <tr><th scope="row">dsh-quota</th><td data-label="测什么">工具 / 按路由显示状态</td><td data-label="模型">DeepSeek V4.1 Flash</td><td data-label="杠杆">代码/测试/文档；配置驱动的适配器</td></tr>
+            <tr><th scope="row">AI 脉络</th><td data-label="测什么">把一段历史讲成空间</td><td data-label="模型">未记录</td><td data-label="杠杆">83 章铺在 3D 时间线上</td></tr>
+            <tr><th scope="row">八股图谱</th><td data-label="测什么">把面试准备做成地图</td><td data-label="模型">未记录</td><td data-label="杠杆">66 章 · 12 条轨道 · 问答卡</td></tr>
           </tbody>
         </table>
         <p class="table-note"><span>怎么读</span>矩阵是实验设计，下面的案例记录才是证据：建了什么、生成了什么、交接在哪一步断掉。</p>
@@ -143,11 +148,33 @@
     </section>
 
     <div class="wrap section-head work-section-head">
-      <div class="section-heading"><p class="section-kicker">01 / 游戏探针</p><h2>13 个游戏构建，7 个深度切片。</h2></div>
-      <p class="section-intro">这里详细写 7 个游戏切片；另外 6 个构建放在下面的对比里。</p>
+      <div class="section-heading"><p class="section-kicker">01 / 游戏探针</p><h2>14 个游戏构建，8 个深度切片。</h2></div>
+      <p class="section-intro">这里详细写 8 个游戏切片；另外 6 个构建放在下面的对比里。</p>
     </div>
 
     <div class="wrap">
+      <article class="work-case" id="starforge">
+        <div class="work-case-media"><img decoding="async" src="/assets/img/demo-starforge-case.jpg" alt="铸星：环形行星下的极光、脚下的尖塔，以及游戏 HUD。" width="1280" height="800" loading="eager"></div>
+        <div class="work-case-copy">
+          <h2>铸星 <span>Starforge / 开放世界动作</span></h2>
+          <p>冰封殖民星上的开放世界动作游戏：打倒晶化星兽，把它的部件熔进身体，一块一块夺回母星。第一幕从教学一直跑到 Boss 战和升空过场。</p>
+          <ul>
+            <li>WebGPU 渲染器，WebGL2 兜底；据点、机甲和天气全部由代码生成，没有外部美术素材。</li>
+            <li>采集、建造、制造、指挥单位；无缝升空、轨道战场与恒星系地图还只是第一片或纸面设计。</li>
+            <li>附带一支 136 秒宣传片，画面全部取自游戏自身。</li>
+          </ul>
+          <dl class="work-specs">
+            <div><dt>规模</dt><dd>第一幕可通关 · 第二幕第一片</dd></div>
+            <div><dt>渲染</dt><dd>WebGPU / WebGL2</dd></div>
+            <div><dt>构建</dt><dd>Vite · CI 发布 Pages</dd></div>
+            <div><dt>状态</dt><dd>0.1.0 · alpha</dd></div>
+            <div><dt>限制</dt><dd>完整渲染需要 WebGPU</dd></div>
+            <div><dt>宣传片</dt><dd>136 秒 · 25 个镜头 · 26 MB</dd></div>
+          </dl>
+          <div class="work-links"><a href="https://norwinyu.github.io/starforge/" target="_blank" rel="noopener">在线试玩 <span aria-hidden="true">↗</span></a><a href="https://norwinyu.github.io/starforge/trailer.html" target="_blank" rel="noopener">宣传片 <span aria-hidden="true">↗</span></a><a href="https://github.com/NorwinYu/starforge" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a></div>
+        </div>
+      </article>
+
       <article class="work-case" id="modu-night-walk">
         <div class="work-case-media"><img decoding="async" src="/assets/img/demo-modu-nightwalk-street.jpg" alt="雨夜街头：撑伞的行人停在路边，旁边是一辆停下的电车" width="864" height="540" loading="eager"></div>
         <div class="work-case-copy">
@@ -417,6 +444,24 @@
         <p class="section-intro">编程实验不是支线任务。模型的工作在这里变得可检查：harness 本身、本地优先的文档、空间编辑，以及额度状态。</p>
       </div>
       <div class="wrap coding-grid">
+        <article class="coding-card" id="interviewforge">
+          <div class="coding-visual">
+            <img decoding="async" src="/assets/img/demo-interviewforge.jpg" alt="InterviewForge 文档站：项目名称与六张能力卡的首屏。" width="1280" height="800" loading="lazy">
+          </div>
+          <div class="coding-body">
+            <p class="demo-kicker">产品工具 · React + Hono</p>
+            <h3>InterviewForge</h3>
+            <p>本地优先的 AI 面试工作室：真实的 agent kernel 与 append-only 事件日志，BM25 与向量混合检索，每条结论都能回到原文段落。</p>
+            <p class="model-line"><span>技术栈</span>React 19 · Hono · SQLite · 本地模型</p>
+            <dl class="demo-specs">
+              <div><dt>范围</dt><dd>8 个 Agent · 15 个工具</dd></div>
+              <div><dt>检索</dt><dd>BM25 + 向量 · recall@5 81%</dd></div>
+              <div><dt>状态</dt><dd>文档已发布</dd></div>
+            </dl>
+            <div class="demo-foot"><span>本地优先</span><a href="https://norwinyu.github.io/InterviewForge/" target="_blank" rel="noopener">文档 <span aria-hidden="true">↗</span></a></div>
+          </div>
+        </article>
+
         <article class="coding-card" id="minidsh">
           <div class="coding-visual terminal">
             <div class="term-window">
@@ -603,6 +648,31 @@
       </div>
     </section>
 
+
+    <section class="section" aria-labelledby="study-title">
+      <div class="wrap section-head">
+        <div class="section-heading"><p class="section-kicker">05 / 学习构建</p><h2 id="study-title">可以把知识走一遍。</h2></div>
+        <p class="section-intro">三个项目，产品本身就是理解，而不是一个分数：一个可以拆开看的操作系统、一条深度学习时间线、一张 Java 后端面试地图。</p>
+      </div>
+      <div class="wrap comparison-pair is-triple">
+        <figure class="comparison-panel">
+          <div class="comparison-panel-media"><img decoding="async" src="/assets/img/demo-jsa-os-panel.jpg" alt="JSA OS：桌面与检查器，检查器列出磁盘、中断、进程与系统调用。" width="960" height="600" loading="lazy"></div>
+          <figcaption><span class="panel-label">A / 系统</span><strong>JSA OS</strong><span>内核 · VFS · 4 KiB 块 · 检查器</span></figcaption>
+        </figure>
+        <figure class="comparison-panel">
+          <div class="comparison-panel-media"><img decoding="async" src="/assets/img/demo-ai-relearn-panel.jpg" alt="AI 脉络：由节点组成的 3D 时间线，左侧章节列表、右侧笔记。" width="960" height="600" loading="lazy"></div>
+          <figcaption><span class="panel-label">B / AI 史</span><strong>AI 脉络</strong><span>83 章 · 4 个视图 · 节点笔记</span></figcaption>
+        </figure>
+        <figure class="comparison-panel">
+          <div class="comparison-panel-media"><img decoding="async" src="/assets/img/demo-java-interview-panel.jpg" alt="八股图谱：左侧章节轨道，中间三维章节地图。" width="960" height="600" loading="lazy"></div>
+          <figcaption><span class="panel-label">C / Java 后端</span><strong>八股图谱</strong><span>66 章 · 12 条轨道 · 问答卡</span></figcaption>
+        </figure>
+      </div>
+      <div class="wrap study-links">
+        <div class="work-links"><a href="https://norwinyu.github.io/jsa-os/" target="_blank" rel="noopener">JSA OS <span aria-hidden="true">↗</span></a><a href="https://norwinyu.github.io/ai-relearn-3d/" target="_blank" rel="noopener">AI 脉络 <span aria-hidden="true">↗</span></a><a href="https://norwinyu.github.io/java-interview-3d/" target="_blank" rel="noopener">八股图谱 <span aria-hidden="true">↗</span></a></div>
+        <p class="work-muted">三个都能直接在浏览器里打开；都不是 benchmark。留着它们，是因为学一台机器时，能戳的东西比一份清单更有用。</p>
+      </div>
+    </section>
 
   </main>
 
