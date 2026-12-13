@@ -105,7 +105,7 @@
           <caption class="sr-only">实验地图：各项目及其被测的那个变量</caption>
           <thead><tr><th scope="col">实验</th><th scope="col">测什么</th><th scope="col">模型</th><th scope="col">杠杆</th></tr></thead>
           <tbody>
-            <tr><th scope="row">铸星</th><td data-label="测什么">开放世界的动作循环</td><td data-label="模型">未记录</td><td data-label="杠杆">代码/系统；程序化机甲与天气；宣传片流水线</td></tr>
+            <tr><th scope="row">铸星</th><td data-label="测什么">开放世界的动作循环</td><td data-label="模型">Fable 5.2 设计 · Opus 5.5 核心 · MiniMax M4 大量编写</td><td data-label="杠杆">代码/系统；程序化机甲与天气；宣传片流水线</td></tr>
             <tr><th scope="row">魔都夜行</th><td data-label="测什么">OSM 城市 + 一夜模拟</td><td data-label="模型">DeepSeek Flash → Fable 5.2 + Opus 5.5</td><td data-label="杠杆">代码/系统；OSM 管线；单文件构建</td></tr>
             <tr><th scope="row">青云渡</th><td data-label="测什么">无外部素材的开放世界 3D</td><td data-label="模型">Fable 5.2 + Opus 5.5</td><td data-label="杠杆">代码/系统/UI；运行时生成美术与音频；node:test</td></tr>
             <tr><th scope="row">ECHO ZERO</th><td data-label="测什么">完整叙事管线 + 追加的语音层</td><td data-label="模型">DeepSeek Flash + MiniMax H3</td><td data-label="杠杆">代码/UI/音频；生成美术、视频、音乐；Edge TTS</td></tr>
@@ -159,13 +159,14 @@
           <h2>铸星 <span>Starforge / 开放世界动作</span></h2>
           <p>冰封殖民星上的开放世界动作游戏：打倒晶化星兽，把它的部件熔进身体，一块一块夺回母星。第一幕从教学一直跑到 Boss 战和升空过场。</p>
           <ul>
+            <li>Fable 5.2 做设计，Opus 5.5 搭核心，剩下的编写工作大部分由 MiniMax M4 完成。</li>
             <li>WebGPU 渲染器，WebGL2 兜底；据点、机甲和天气全部由代码生成，没有外部美术素材。</li>
             <li>采集、建造、制造、指挥单位；无缝升空、轨道战场与恒星系地图还只是第一片或纸面设计。</li>
             <li>附带一支 136 秒宣传片，画面全部取自游戏自身。</li>
           </ul>
           <dl class="work-specs">
             <div><dt>规模</dt><dd>第一幕可通关 · 第二幕第一片</dd></div>
-            <div><dt>渲染</dt><dd>WebGPU / WebGL2</dd></div>
+            <div><dt>模型</dt><dd>Fable 5.2 设计 · Opus 5.5 核心构建 · MiniMax M4 承担大量编写</dd></div>
             <div><dt>构建</dt><dd>Vite · CI 发布 Pages</dd></div>
             <div><dt>状态</dt><dd>0.1.0 · alpha</dd></div>
             <div><dt>限制</dt><dd>完整渲染需要 WebGPU</dd></div>

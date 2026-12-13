@@ -105,7 +105,7 @@
           <caption class="sr-only">Experiment map: projects and the variable each one tests</caption>
           <thead><tr><th scope="col">Experiment</th><th scope="col">What it tests</th><th scope="col">Model</th><th scope="col">Leverage</th></tr></thead>
           <tbody>
-            <tr><th scope="row">铸星</th><td data-label="Tests">Open-world action loop</td><td data-label="Model">Not recorded</td><td data-label="Leverage">Code/systems; generated mechs and weather; trailer pipeline</td></tr>
+            <tr><th scope="row">铸星</th><td data-label="Tests">Open-world action loop</td><td data-label="Model">Fable 5.2 design · Opus 5.5 core · MiniMax M4 bulk</td><td data-label="Leverage">Code/systems; generated mechs and weather; trailer pipeline</td></tr>
             <tr><th scope="row">魔都夜行</th><td data-label="Tests">OSM city plus a night simulation</td><td data-label="Model">DeepSeek Flash → Fable 5.2 + Opus 5.5</td><td data-label="Leverage">Code/systems; OSM pipeline; single-file build</td></tr>
             <tr><th scope="row">青云渡</th><td data-label="Tests">Open-world 3D shipped as two files</td><td data-label="Model">Fable 5.2 + Opus 5.5</td><td data-label="Leverage">Code/systems/UI; runtime-generated art and audio; node:test</td></tr>
             <tr><th scope="row">ECHO ZERO</th><td data-label="Tests">Full narrative pipeline + added voice layer</td><td data-label="Model">DeepSeek Flash + MiniMax H3</td><td data-label="Leverage">Code/UI/audio; generated art, video, music; Edge TTS</td></tr>
@@ -159,13 +159,14 @@
           <h2>铸星 <span>Starforge / open-world action</span></h2>
           <p>An open-world action game on a frozen colony world: break the crystalline beasts, forge their parts into your body, and take the planet back one region at a time. Act one runs from the tutorial to a boss fight and an ascent cutscene.</p>
           <ul>
+            <li>Design by Fable 5.2, core construction by Opus 5.5, and the bulk of the remaining code written by MiniMax M4.</li>
             <li>WebGPU renderer with a WebGL2 fallback; the base, the mechs and the weather are generated in code, with no external art.</li>
             <li>Build, mine, craft and command units; the seamless ascent, orbit arena and star-system map are a first slice or still only designed.</li>
             <li>Ships with a 136-second trailer cut from the game's own frames.</li>
           </ul>
           <dl class="work-specs">
             <div><dt>Scope</dt><dd>Act one playable · act two first slice</dd></div>
-            <div><dt>Renderer</dt><dd>WebGPU / WebGL2</dd></div>
+            <div><dt>Model</dt><dd>Fable 5.2 design · Opus 5.5 core build · MiniMax M4 bulk writing</dd></div>
             <div><dt>Build</dt><dd>Vite · Pages from CI</dd></div>
             <div><dt>Status</dt><dd>0.1.0 · alpha</dd></div>
             <div><dt>Limits</dt><dd>Needs WebGPU for the full renderer</dd></div>
