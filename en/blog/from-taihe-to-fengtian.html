@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Norwin Yu">
+  <title>From Taihe to Fengtian — Norwin Yu</title>
+  <meta name="description" content="Three builds of a Ming palace from DeepSeek Flash: a 1.6-bit local copy of 1017, the online 1017, and 1214 — which renames the hall, gets the bay count and the plaque right, and turns one file into eight.">
+  <meta name="theme-color" content="#f7f5ef">
+  <meta name="color-scheme" content="light">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="From Taihe to Fengtian — Norwin Yu">
+  <meta property="og:description" content="One brief, three checkpoints: local Maya-XS at 1.6 bits, online 1017, online 1214. What the extra budget bought, and what the new name admits.">
+  <meta property="og:image" content="https://norwinyu.github.io/assets/img/demo-ming-1214.jpg">
+  <meta property="og:locale" content="en_US">
+  <link rel="alternate" hreflang="en" href="https://norwinyu.github.io/en/blog/from-taihe-to-fengtian.html">
+  <link rel="alternate" hreflang="zh-CN" href="https://norwinyu.github.io/blog/from-taihe-to-fengtian.html">
+  <link rel="canonical" href="https://norwinyu.github.io/en/blog/from-taihe-to-fengtian.html">
+  <link rel="alternate" hreflang="x-default" href="https://norwinyu.github.io/en/blog/from-taihe-to-fengtian.html">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="preload" href="/assets/fonts/inter-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/css/site.css">
+  <link rel="stylesheet" href="/assets/css/article.css">
+  <script src="/assets/js/site.js" defer></script>
+</head>
+<body class="article-page">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header article-header" data-header>
+    <div class="header-inner wrap">
+      <a class="brand" href="/index.html" aria-label="Norwin Yu — home">
+        <span class="brand-mark" aria-hidden="true">N<span>Y</span></span>
+        <span class="brand-text"><strong>Norwin Yu</strong><small>AI usage research</small></span>
+      </a>
+      <nav class="article-nav" aria-label="Article navigation">
+        <a href="/work/">Experiments</a>
+        <a href="/ai.html">Local</a>
+        <a href="/en/blog/" aria-current="page">Journal</a>
+        <a href="/about.html">About</a>
+      </nav>
+      <a class="lang-switch" href="/blog/from-taihe-to-fengtian.html" hreflang="zh-CN">中文</a>
+      <span class="availability"><i aria-hidden="true"></i>Open to research conversations</span>
+    </div>
+  </header>
+
+  <main id="main">
+    <header class="article-hero">
+      <div class="wrap">
+        <a class="back-link" href="/en/blog/"><span aria-hidden="true">←</span> All notes</a>
+        <p class="article-kicker"><span class="is-accent">Systems</span><i aria-hidden="true"></i><span>Model versions</span><i aria-hidden="true"></i><span>WebGL2</span></p>
+        <h1>From Taihe<br><em>to Fengtian.</em></h1>
+        <p class="article-deck">One prompt, one harness, three checkpoints: a 1.6-bit local copy of Flash 1017, the online 1017, and the online 1214 that renames the hall, gets the bays and the plaque right, and turns one file into eight.</p>
+        <p class="article-cn">Five weeks apart: what the extra budget bought, and what the new name admits.</p>
+        <div class="article-meta">
+          <span><i aria-hidden="true"></i>Norwin Yu</span>
+          <span>December 2026</span>
+          <span>10 min</span>
+          <span>Research note / 22</span>
+        </div>
+        <p class="ai-disclosure">Writing: AI-drafted · Sources and review: Norwin Yu</p>
+      </div>
+    </header>
+
+    <div class="article-layout wrap">
+      <aside class="article-aside">
+        <p class="mono-label">Contents</p>
+        <nav class="article-toc" aria-label="Article contents">
+          <a href="#three">Three takes</a>
+          <a href="#local">A · local</a>
+          <a href="#online">B · 1017</a>
+          <a href="#v1214">C · 1214</a>
+          <a href="#name">The name is the detail</a>
+          <a href="#detail">The detail and the set</a>
+          <a href="#ui">The interface</a>
+          <a href="#light">Light, shadow, surface</a>
+          <a href="#numbers">The code behind it</a>
+          <a href="#not">Not a controlled test</a>
+          <a href="#take">What I take from it</a>
+        </nav>
+        <dl class="article-aside-facts">
+          <div><dt>Local</dt><dd>Maya-XS · ~1.6 bits</dd></div>
+          <div><dt>Dates</dt><dd>11-06 · 11-13 · 12-14</dd></div>
+          <div><dt>Form</dt><dd>1 / 1 / 8 files</dd></div>
+          <div><dt>Size</dt><dd>91 / 85 / 192 KB</dd></div>
+        </dl>
+      </aside>
+
+      <article class="article-body">
+        <p>On 6 November an agent on the local machine built a Ming palace from a one-sentence Chinese prompt: one HTML file, native WebGL2, a hall you could drag around. It ran the Maya-XS quantisation of DeepSeek-V4.1-Flash-1017 at about 1.6 bits per expert — 93 GB, split across two 22GB cards and 94 GB of RAM at 131K context. A week later, on 13 November, the original 1017 wrote a second take from the same brief; that is the one that has been online as Ming Palace 3D since. On 14 December the next checkpoint, 1214, produced a third.</p>
+
+        <p>All three runs used the same one-sentence prompt, and all three ran in DeepSeek Harness. What differs is the serving path — a 1.6-bit local copy for the first, online for the next two — and the checkpoint itself. With three, a different question becomes possible. One model family, one brief, five weeks: where does the extra budget go? Not only into geometry. It goes into materials, shadow, set design — and, more interestingly, into history.</p>
+
+        <h2 id="three">Three takes</h2>
+        <figure class="article-figure">
+          <img decoding="async" src="/assets/img/demo-ming-three-up.jpg" alt="Three Ming halls side by side: a warm local build with side halls and lions, a bright online 1017 elevation, and the 1214 hall on a three-tier terrace with long shadows." width="2400" height="500" loading="eager">
+          <figcaption><span>Local Maya-XS · online 1017 · online 1214.</span><span>Each build's first screen, 1600×1000</span></figcaption>
+        </figure>
+        <table class="compare-table">
+          <thead><tr><th>Item</th><th>Local Maya-XS</th><th>Online 1017</th><th>Online 1214</th></tr></thead>
+          <tbody>
+            <tr><td data-label="Item">Weights</td><td data-label="Local Maya-XS">V4.1 Flash 1017 · ~1.6 bits per expert · 93 GB · TP=2</td><td data-label="Online 1017">DeepSeek Flash 1017</td><td data-label="Online 1214">DeepSeek Flash 1214</td></tr>
+            <tr><td data-label="Item">Date</td><td data-label="Local Maya-XS">2026-11-06</td><td data-label="Online 1017">2026-11-13</td><td data-label="Online 1214">2026-12-14</td></tr>
+            <tr><td data-label="Item">Form</td><td data-label="Local Maya-XS">1 HTML file</td><td data-label="Online 1017">1 HTML file</td><td data-label="Online 1214">8 files: HTML, CSS, 6 modules</td></tr>
+            <tr><td data-label="Item">Bytes</td><td data-label="Local Maya-XS">91,195</td><td data-label="Online 1017">85,402</td><td data-label="Online 1214">192,216</td></tr>
+            <tr><td data-label="Item">Lines / functions</td><td data-label="Local Maya-XS">2,333 / 41</td><td data-label="Online 1017">2,317 / 53</td><td data-label="Online 1214">4,513 / 109</td></tr>
+            <tr><td data-label="Item">Draw calls / frame</td><td data-label="Local Maya-XS">3</td><td data-label="Online 1017">3</td><td data-label="Online 1214">27</td></tr>
+            <tr><td data-label="Item">Triangles / frame</td><td data-label="Local Maya-XS">79,584</td><td data-label="Online 1017">125,928</td><td data-label="Online 1214">427,755</td></tr>
+            <tr><td data-label="Item">Textures</td><td data-label="Local Maya-XS">1 (plaque)</td><td data-label="Online 1017">2 (plaque, 2048 shadow)</td><td data-label="Online 1214">17 albedo + normal pairs, 4096 shadow</td></tr>
+            <tr><td data-label="Item">Shadows</td><td data-label="Local Maya-XS">Painted discs in the geometry</td><td data-label="Online 1017">2048² depth map, 3×3 PCF</td><td data-label="Online 1214">4096² depth map, 3×3 PCF, drawn once</td></tr>
+            <tr><td data-label="Item">Hall</td><td data-label="Local Maya-XS">6 bays</td><td data-label="Online 1017">11 bays</td><td data-label="Online 1214">9 bays × 5 deep</td></tr>
+            <tr><td data-label="Item">Plaque</td><td data-label="Local Maya-XS">太和殿</td><td data-label="Online 1017">太和殿</td><td data-label="Online 1214">奉天殿</td></tr>
+          </tbody>
+        </table>
+        <p>Everything below is either a count from the source or something visible in the pictures. The source counts (bytes, lines, functions, bays, textures) are a static pass; the draw-call and triangle rows are measured in headless Chrome with a counter wrapped around <code>drawElements</code> and <code>drawArrays</code>, at steady state after start-up. The shadow map is drawn once in each build that has one, so its pass is not in the per-frame numbers.</p>
+
+        <h2 id="local">A — local, at 1.6 bits</h2>
+        <figure class="article-figure">
+          <img decoding="async" src="/assets/img/demo-ming-local.jpg" alt="Local Maya-XS build: warm orange dusk, gold roofs, a side hall on each side, guardian lions at the foot of the stair, heavy vignette." width="1600" height="1000" loading="lazy">
+          <figcaption><span>Maya-XS · DeepSeek V4.1 Flash 1017, 2026-11-06.</span><span>91 KB · single file</span></figcaption>
+        </figure>
+
+        <p>The quantised build went for dusk: an orange sky, gold roofs, a vignette in the corners, a courtyard with a side hall on each side and two guardian lions at the foot of the stair. Its hall has six bays. One texture — the canvas-drawn plaque — no framebuffer, three draw calls.</p>
+
+        <p>The shadows are not a shadow map at all. They are seven dark translucent discs laid into the geometry — one under the hall, one on the top tier, one off each side hall, and three smaller ones — a painter's trick that costs a few polygons and no depth buffer. The interface is two buttons, reset and auto-rotate, and one line of hints. It behaves like a scene, not like a model of a building.</p>
+
+        <h2 id="online">B — 1017 on the line</h2>
+        <figure class="article-figure">
+          <img decoding="async" src="/assets/img/demo-ming-1017.jpg" alt="Online 1017 build: bright hazy daylight, a centred elevation of the hall, four view presets down the right side, coordinates in the corner." width="1600" height="1000" loading="lazy">
+          <figcaption><span>DeepSeek Flash 1017, 2026-11-13.</span><span>85 KB · single file</span></figcaption>
+        </figure>
+
+        <p>The original checkpoint went the other way: bright hazy daylight, a dead-centre elevation, the side halls gone, the terrace reduced to symmetry. Its hall is eleven bays across, and the plaque reads 太和殿. There is a real shadow map now — a 2048² depth buffer sampled with a 3×3 PCF kernel — plus a second texture for the plaque. Five draw calls, fifty-three functions.</p>
+
+        <p>The eleven bays hold five doors and six lattice windows, and two bronze cauldrons stand on the terrace; the shadow map is rendered once at start-up, in one depth pass of its own. The interface changed as well: four view presets down the right (正面, 侧观, 背面, 俯瞰), longitude and latitude in the top corner, "1420" under the title, and a tour toggle. It is closer to an elevation you can turn than to a courtyard you stand in.</p>
+
+        <h2 id="v1214">C — 1214</h2>
+        <figure class="article-figure">
+          <img decoding="async" src="/assets/img/demo-ming-1214.jpg" alt="Online 1214 build: a three-quarter view of the hall under a low sun, long shadows across a three-tier marble terrace, a carved ramp, a vertical plaque and distant hills." width="1600" height="1000" loading="lazy">
+          <figcaption><span>DeepSeek Flash 1214, 2026-12-14.</span><span>192 KB · 8 files</span></figcaption>
+        </figure>
+
+        <p>The December build arrives as eight files: the page, a stylesheet, and six ES modules for maths, geometry, textures, the hall, the surroundings and the render loop. It is 192,216 bytes, 4,513 lines, 109 functions, 27 draw calls, about 430k triangles in roughly 26 material batches, with a 4096² shadow map drawn once at start-up.</p>
+
+        <p>On screen it is another kind of object. A three-quarter view from the south-west under a low warm sun; long shadows across the courtyard; a cool fill on the shaded side; distant hills, a clouded sky and a thin haze; and a hall whose surface is visibly material — tile ridges and eave-end tiles, ridge beasts and 鸱吻, painted 斗拱 under the eaves, 菱花 lattice doors, a vertical plaque reading 奉天殿, three tiers of marble with carved balustrades, and a ramp carved with cloud and sea.</p>
+
+        <p>The interface is a title block, an auto-tour button, a reset, a compass that turns with the camera, arrow keys, +/−, touch, a loading screen that says the palace is being built, and a readable fallback if WebGL2 is missing.</p>
+
+        <p>The count that matters most is the hall itself: nine bays of 4.2 units, five deep, nine column centres along the front and five along the side, matching the Ming plan. Around it the scene places two corridors, one gate (端门), two 华表, two bronze tripods with embers, and eighteen pines — the set pieces are countable too.</p>
+
+        <h2 id="name">The name is the detail</h2>
+        <figure class="article-figure">
+          <img decoding="async" src="/assets/img/demo-ming-detail-titles.jpg" alt="The three title blocks side by side: local 太和殿, online 1017 太和殿 with HALL OF SUPREME HARMONY · 1420, online 1214 奉天殿 with 重檐庑殿 · 金瓦朱垣 · 丹陛云龙." width="2400" height="500" loading="lazy">
+          <figcaption><span>Titles, left to right: local, 1017, 1214.</span><span>太和殿 · 太和殿 · 奉天殿</span></figcaption>
+        </figure>
+        <figure class="article-figure">
+          <img decoding="async" src="/assets/img/demo-ming-1214-detail.jpg" alt="Close-up of the 1214 hall: vertical plaque reading 奉天殿, lattice windows, painted bracket sets under the eaves and tile ridges on the roof." width="1400" height="700" loading="lazy">
+          <figcaption><span>1214, eaves and plaque.</span><span>Vertical plaque, lattice windows, painted brackets</span></figcaption>
+        </figure>
+
+        <p>This is where 1214 stops being only bigger. The hall it draws is not 太和殿. It is 奉天殿 — the name under which the building was raised in 1420, the eighteenth year of Yongle. In 1562, the forty-first year of Jiajing, it was renamed 皇极殿; in 1645, the second year of Shunzhi, the Qing court renamed it 太和殿, the name it still carries. The two earlier builds call their hall 太和殿 while labelling the scene Ming: that is the name of the present, Qing-era building.</p>
+
+        <p>The architecture follows the name. The Ming 奉天殿 was nine bays across and five deep — the 九五 pattern; the present 太和殿, rebuilt in the Kangxi reign after the old hall burned, is eleven bays across and five deep. 1214 draws nine bays across and five deep and says so in its README. 1017 draws eleven bays across, and the local build's hall has six. The count moves 6 → 11 → 9, and it is not a regression: it follows the name back a dynasty.</p>
+
+        <blockquote>Nine bays is not a better number than eleven. It is the right number for the word on the plaque.</blockquote>
+
+        <p>The plaque is a smaller tell. The real one hangs vertically: the Jiajing court debated a horizontal arrangement that put "天" in the centre, found it unseemly, and kept the vertical plaque. 1214 draws it vertically; 1017 and the local build lay the characters out horizontally.</p>
+
+        <h2 id="detail">The detail and the set</h2>
+        <figure class="article-figure">
+          <img decoding="async" src="/assets/img/demo-ming-detail-eaves.jpg" alt="Eaves comparison: local smooth roof and small plaque, 1017 tile grid with lanterns and a horizontal plaque, 1214 tiled ridges, painted brackets, lattice windows and a vertical plaque." width="2400" height="500" loading="lazy">
+          <figcaption><span>Eaves, left to right: local, 1017, 1214.</span><span>Roof skin, brackets, plaque orientation</span></figcaption>
+        </figure>
+        <figure class="article-figure">
+          <img decoding="async" src="/assets/img/demo-ming-detail-base.jpg" alt="Terrace comparison: local stairs and lion, 1017 three-tier balustrades and stairs, 1214 carved ramp, balustrades and long shadows." width="2400" height="500" loading="lazy">
+          <figcaption><span>Terrace and ramp, left to right: local, 1017, 1214.</span><span>Steps, balustrades, the carved ramp</span></figcaption>
+        </figure>
+        <table class="compare-table">
+          <thead><tr><th>Item</th><th>Local Maya-XS</th><th>Online 1017</th><th>Online 1214</th></tr></thead>
+          <tbody>
+            <tr><td data-label="Item">Roof</td><td data-label="Local Maya-XS">Smooth roof surfaces, no tile ridges</td><td data-label="Online 1017">Tile grid, simple ridge ornaments</td><td data-label="Online 1214">Tile ridges, eave tiles, ridge beasts, 鸱吻, painted 斗拱</td></tr>
+            <tr><td data-label="Item">Walls</td><td data-label="Local Maya-XS">Plain red walls, a door, lattice windows</td><td data-label="Online 1017">Lattice doors, windows, horizontal plaque</td><td data-label="Online 1214">菱花 lattice, painted beams, columns with stone bases, vertical plaque</td></tr>
+            <tr><td data-label="Item">Terrace</td><td data-label="Local Maya-XS">Three tiers, posts and rails</td><td data-label="Online 1017">Three tiers, balustrades, stairs, plain ramp</td><td data-label="Online 1214">Three tiers, carved balustrades, front and back stairs, cloud-and-sea ramp</td></tr>
+            <tr><td data-label="Item">Set</td><td data-label="Local Maya-XS">Side halls, guardian lions, far gate</td><td data-label="Online 1017">Clean plaza, two tripods</td><td data-label="Online 1214">Side corridors, 端门, 华表, tripods with embers, pines, hills</td></tr>
+          </tbody>
+        </table>
+
+        <p>What is right, and what is set dressing?</p>
+        <ul>
+          <li>Right in all three: the hall stands on a three-tier white-marble terrace. The real base is about eight metres high; all three put the hall on three tiers.</li>
+          <li>Right, and new in 1214: the ramp. The real 丹陛 is carved with cloud dragons and sea-and-cliff; 1214 gives it that texture, the earlier two leave it plain.</li>
+          <li>Right, and new in 1214: bronze tripods on the terrace. The real terrace holds eighteen bronze 鼎, a pair of bronze tortoises and cranes, a sundial and a 嘉量. 1017 shows two, 1214 a few with embers; neither is a count.</li>
+          <li>Wrong in the local build: the guardian lions. The bronze lions stand in front of 太和门, not at the foot of the hall's stair.</li>
+          <li>Borrowed in 1214: the 华表 (two of them). The real ones stand at 天安门, far south of the hall; putting one in the courtyard compresses the whole axis. The same goes for 端门 behind the hall — on the true axis it lies south of 午门 — and for the eighteen pines: the hall's ceremonial plaza is famously treeless. The distant hills belong to an idea of Beijing more than to the view from the terrace.</li>
+          <li>Simplified in 1214: the ridge beasts. The hall's hips carry two beasts on the lower eave and three on the upper; the real hall carries ten per hip, the only surviving building allowed that many. A simplification, not a claim.</li>
+        </ul>
+
+        <p>So 1214 is a stage set of the whole axis: the hall's own detail is researched, the surroundings are compressed landmarks. Its README says the same in one sentence — an original "digital construction" based on Ming-palace features, not a survey of an existing building. That is the honest frame. 1017 is a measured elevation; 1214 is a reconstruction. One studies a building, the other makes a statement about a type.</p>
+
+        <h2 id="ui">The interface</h2>
+        <figure class="article-figure">
+          <img decoding="async" src="/assets/img/demo-ming-detail-ui.jpg" alt="Interface comparison: local has two pill buttons, 1017 has coordinates and a four-view list, 1214 has two square buttons." width="2400" height="500" loading="lazy">
+          <figcaption><span>Controls, left to right: local, 1017, 1214.</span><span>Two buttons · view list + coordinates · buttons + compass</span></figcaption>
+        </figure>
+        <p>The same canvas, three ideas of what a visitor is doing. The local build gives two pill buttons and a hint line: reset and auto-rotate, the minimum to look at a scene. 1017 turns the scene into a viewing device — a list of four named views on the right, coordinates in the corner, a tour toggle. 1214 puts a title block where the coordinates were, moves the compass to the bottom corner where it turns with the camera, and adds the keyboard, +/− and touch. The interface moved from “look at this” (local) to “choose a view” (1017) to “walk around and read what you are looking at” (1214).</p>
+
+        <h2 id="light">Light, shadow, surface</h2>
+        <p>Light is the easiest axis to measure and the clearest trend.</p>
+        <ul>
+          <li>Local: warm dusk, a sky gradient, a heavy vignette, and shadow as geometry — painted discs, no depth buffer.</li>
+          <li>1017: bright haze, a 2048² shadow map with 3×3 PCF, fog.</li>
+          <li>1214: a low sun from the south-west, long shadows, a cool fill from the opposite side, ACES tone mapping, fog, a sky shader with FBM clouds, and a 4096² shadow map drawn once at start-up, with 3×3 PCF and a slope-scaled bias.</li>
+        </ul>
+
+        <p>None of the three does reflections, ambient occlusion or global illumination. What 1214 actually adds is more surfaces: seventeen material pairs, each an albedo and a normal map generated at run time — tile, marble, carved marble, brick, painted wood, lacquer, gold, bronze, foliage — carried by about 26 material definitions. The extra light is a second, cool fill, and the surfaces answer it because they have normals now. That is the difference between coloured shapes with a shadow and a building with a skin.</p>
+
+        <h2 id="numbers">The code behind it</h2>
+        <figure class="article-figure">
+          <img decoding="async" src="/assets/img/demo-ming-complexity.svg" alt="Bar chart: bytes 91,195 / 85,402 / 192,216; lines 2,333 / 2,317 / 4,513; functions 41 / 53 / 109; draw calls per frame 3 / 3 / 27; triangles per frame 79,584 / 125,928 / 427,755; shadow map none / 2048 / 4096." width="1200" height="660" loading="lazy">
+          <figcaption><span>Measured and counted, local · 1017 · 1214.</span><span>Each row scaled to its own maximum</span></figcaption>
+        </figure>
+        <p>The counts say the same thing from the other side. 1214 is 2.25× the bytes of 1017 and 1.95× the lines; 109 functions against 53; 27 draw calls per frame against 3; 427,755 triangles against 125,928 and 79,584; a 4096 shadow map against a 2048 one and none; 34 generated surface maps (17 albedo/normal pairs) against one canvas plaque and one depth texture; and 8 files against 1.</p>
+
+        <p>The shape of the code changed as well. The 1214 build is a small library: textures.js returns a texture set and a table of material definitions; scene.js builds the hall; scene-extras.js builds the courtyard, the gate and the landscape; main.js owns camera, shaders and the loop. The single-file builds were one long program each; 1214 has layers. It also arrives with a README, preview images and a table of URL parameters for fixed screenshots — packaged as a project, not as a file.</p>
+
+        <h2 id="not">This is still not a controlled test</h2>
+        <ul>
+          <li>the weights differ and the dates differ: 6 November, 13 November, 14 December;</li>
+          <li>the prompt and the harness are the same in all three runs — one sentence, DeepSeek Harness — but the first was served from Maya-XS at 1.6 bits per expert locally, the other two from the hosted endpoint; that path is not the same;</li>
+          <li>each build is one sample, and the counts are static — no frame times, no GPU numbers;</li>
+          <li>the historical check is my reading of the Palace Museum and the Jiajing record, not a rubric the model was scored against.</li>
+        </ul>
+
+        <p>What can be said without either: the 1.6-bit copy did not collapse; the next checkpoint turned an elevation into a plan; the last turned the plan into a surface; and the last is the first whose geometry agrees with a document.</p>
+
+        <h2 id="take">What I take from it</h2>
+        <p>Three builds, five weeks: the budget moved from composition (local) to structure (1017) to material and history (1214). Each step bought something checkable — a shadow map, a texture pair, a bay count, a plaque orientation — and each step also bought something the eye notices, which is why the pictures are worth little on their own.</p>
+
+        <p>The part I did not expect is the name. A model that has read enough palace text to know that a Ming hall is 奉天殿, nine bays, a vertical plaque, is doing something different from one that draws a pretty 太和殿. It is not necessarily more correct in the aggregate — the 华表 and the pines are still a stage set — but it is more honest about what it is making: an interpretation of a type, not a survey of a site.</p>
+
+        <p>What I would check first in the next build is not the light. It is whether the bay count, the plaque, the ramp and the terrace keep agreeing with the name — and whether the set stops borrowing landmarks from three hundred metres away.</p>
+
+        <p class="article-end"><strong>Method /</strong> The local build comes from the archived session of 2026-11-06 (provider <code>maya</code>, model <code>deepseek-v4.1-flash</code>, pack <code>DeepSeek-V4.1-Flash-1017-GGUF/Maya-XS</code>, 131,072 context, TP=2). 1017 is the root of <a href="https://norwinyu.github.io/deepseek-flash-1017-ming-palace/" target="_blank" rel="noopener">deepseek-flash-1017-ming-palace</a>; 1214 is <code>flash-1214/</code> in the same repository. The two earlier builds are compared in detail in <a href="/en/blog/two-taihe-halls.html">Two Taihe Halls</a>. All three runs used the same prompt and DeepSeek Harness. Byte, line, function, bay and texture counts come from a static pass over the source files; draw calls and triangles per frame were measured with a counter wrapped around the WebGL draw calls in headless Chrome, at steady state after start-up; shadow-map sizes, texture pairs and bay counts were spot-checked in the shaders and builders. Historical claims follow the Palace Museum's <a href="http://www.dpm.org.cn/explore/building/236465.html" target="_blank" rel="noopener">太和殿 page</a>, the Jiajing renaming record in the <a href="https://epaper.gmw.cn/wzb/html/2012-05/12/nw.D110000wzb_20120512_2-08.htm" target="_blank" rel="noopener">Guangming Daily</a>, and the standard note on the ten ridge beasts. Screenshots are each build's first screen at 1600×1000.</p>
+      </article>
+
+      <div aria-hidden="true"></div>
+    </div>
+
+    <section class="next-note" aria-labelledby="next-title">
+      <div class="wrap">
+        <div>
+          <p>Related / Local</p>
+          <h2 id="next-title">Ming Palace 3D</h2>
+        </div>
+        <a href="/work/#ming-palace">
+          <span>The case note</span>
+          <span class="circle-arrow" aria-hidden="true">→</span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer article-footer">
+    <div class="footer-bottom wrap">
+      <span>© 2026 Norwin Yu</span>
+      <nav class="article-footer-links" aria-label="Footer">
+        <a href="/work/">Experiments</a>
+        <a href="/ai.html">Local</a>
+        <a href="/open-source.html">Open source</a>
+        <a href="/competitions.html">Competitions</a>
+        <a href="/en/blog/">Journal</a>
+        <a href="/about.html">About</a>
+      </nav>
+      <a href="/en/blog/">All notes <span aria-hidden="true">→</span></a>
+    </div>
+  </footer>
+</body>
+</html>

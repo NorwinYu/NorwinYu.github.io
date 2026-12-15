@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Norwin Yu">
+  <title>从太和殿到奉天殿 — Norwin Yu</title>
+  <meta name="description" content="DeepSeek Flash 的三个明宫构建：本地 1.6 bit 的 1017、线上 1017、以及把殿改名、把开间和匾额做对、把一个文件拆成八个的 1214。">
+  <meta name="theme-color" content="#f7f5ef">
+  <meta name="color-scheme" content="light">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="从太和殿到奉天殿 — Norwin Yu">
+  <meta property="og:description" content="同一句 prompt，三个 checkpoint：本地 1.6 bit、线上 1017、线上 1214。多出来的预算买到了什么，新名字又承认了什么。">
+  <meta property="og:image" content="https://norwinyu.github.io/assets/img/demo-ming-1214.jpg">
+  <meta property="og:locale" content="zh_CN">
+  <link rel="alternate" hreflang="en" href="https://norwinyu.github.io/en/blog/from-taihe-to-fengtian.html">
+  <link rel="alternate" hreflang="zh-CN" href="https://norwinyu.github.io/blog/from-taihe-to-fengtian.html">
+  <link rel="canonical" href="https://norwinyu.github.io/blog/from-taihe-to-fengtian.html">
+  <link rel="alternate" hreflang="x-default" href="https://norwinyu.github.io/en/blog/from-taihe-to-fengtian.html">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="preload" href="/assets/fonts/inter-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/css/site.css">
+  <link rel="stylesheet" href="/assets/css/article.css">
+  <script src="/assets/js/site.js" defer></script>
+</head>
+<body class="article-page">
+  <a class="skip-link" href="#main">跳到正文</a>
+  <header class="site-header article-header" data-header>
+    <div class="header-inner wrap">
+      <a class="brand" href="/zh/" aria-label="Norwin Yu — 首页">
+        <span class="brand-mark" aria-hidden="true">N<span>Y</span></span>
+        <span class="brand-text"><strong>Norwin Yu</strong><small>AI 使用研究</small></span>
+      </a>
+      <nav class="article-nav" aria-label="文章导航">
+        <a href="/zh/work/">实验</a>
+        <a href="/zh/ai.html">本地</a>
+        <a href="/blog/" aria-current="page">日志</a>
+        <a href="/zh/about.html">关于</a>
+      </nav>
+      <a class="lang-switch" href="/en/blog/from-taihe-to-fengtian.html" hreflang="en">EN</a>
+      <span class="availability"><i aria-hidden="true"></i>开放研究交流</span>
+    </div>
+  </header>
+
+  <main id="main">
+    <header class="article-hero">
+      <div class="wrap">
+        <a class="back-link" href="/blog/"><span aria-hidden="true">←</span> 全部笔记</a>
+        <p class="article-kicker"><span class="is-accent">系统</span><i aria-hidden="true"></i><span>模型版本</span><i aria-hidden="true"></i><span>WebGL2</span></p>
+        <h1>从太和殿<br><em>到奉天殿。</em></h1>
+        <p class="article-deck">同一句 prompt，同一个 harness，三个 checkpoint：本地 1.6 bit 的 1017、线上 1017，以及把殿改名、把开间和匾额做对、把一个文件拆成八个的线上 1214。</p>
+        <p class="article-cn">五周之隔：多出来的预算买到了什么，新名字又承认了什么。</p>
+        <div class="article-meta">
+          <span><i aria-hidden="true"></i>Norwin Yu</span>
+          <span>2026 年 12 月</span>
+          <span>10 分钟</span>
+          <span>研究笔记 / 22</span>
+        </div>
+        <p class="ai-disclosure">写作：AI 代写 · 素材与校对：Norwin Yu</p>
+      </div>
+    </header>
+
+    <div class="article-layout wrap">
+      <aside class="article-aside">
+        <p class="mono-label">目录</p>
+        <nav class="article-toc" aria-label="文章目录">
+          <a href="#three">三版一眼</a>
+          <a href="#local">A · 本地那版</a>
+          <a href="#online">B · 线上 1017</a>
+          <a href="#v1214">C · 1214</a>
+          <a href="#name">名字才是细节</a>
+          <a href="#detail">细节与布景</a>
+          <a href="#ui">界面</a>
+          <a href="#light">光、影、表面</a>
+          <a href="#numbers">代码那边</a>
+          <a href="#not">不是受控对比</a>
+          <a href="#take">留下的判断</a>
+        </nav>
+        <dl class="article-aside-facts">
+          <div><dt>本地</dt><dd>Maya-XS · 约 1.6 bit</dd></div>
+          <div><dt>日期</dt><dd>11-06 · 11-13 · 12-14</dd></div>
+          <div><dt>形式</dt><dd>1 / 1 / 8 个文件</dd></div>
+          <div><dt>体积</dt><dd>91 / 85 / 192 KB</dd></div>
+        </dl>
+      </aside>
+
+      <article class="article-body">
+        <p>十一月六日，本地让 agent 用一句中文 prompt 生成了一座明朝宫殿：单文件、原生 WebGL2、鼠标能拖着转。跑的是 DeepSeek-V4.1-Flash-1017 的 Maya-XS 量化包——每专家约 1.6 bit、93 GB，两张 22GB 的卡加 94 GB 内存做 TP=2，131K 上下文。一周后的十一月十三日，原版 1017 用同一个题目做了第二版，就是那版一直挂在线上、叫「明宫三维」的页面。十二月十四日，下一个 checkpoint 1214 做了第三版。</p>
+
+        <p>三次运行的 prompt 一模一样，也都跑在 DeepSeek Harness 里。不同的只有服务路径——第一次是本地 Maya-XS 的 1.6 bit 量化版，后两次走线上——以及 checkpoint 本身。有了第三版，可以问另一个问题：同一个模型家族、同一句 prompt、五周时间，多出来的预算花到哪儿了？不是单纯的几何变多——它花在了材质、阴影、布景上，还花在了更有意思的东西上：历史。</p>
+
+        <h2 id="three">三版一眼</h2>
+        <figure class="article-figure">
+          <img decoding="async" src="/assets/img/demo-ming-three-up.jpg" alt="三版明宫并排：暖色的本地版带配殿与铜狮，明亮的线上 1017 正面立面，以及 1214 的三层台基与长投影。" width="2400" height="500" loading="eager">
+          <figcaption><span>本地 Maya-XS · 线上 1017 · 线上 1214。</span><span>各自首屏，1600×1000</span></figcaption>
+        </figure>
+        <table class="compare-table">
+          <thead><tr><th>项</th><th>本地 Maya-XS</th><th>线上 1017</th><th>线上 1214</th></tr></thead>
+          <tbody>
+            <tr><td data-label="项">权重</td><td data-label="本地 Maya-XS">V4.1 Flash 1017 · 每专家约 1.6 bit · 93 GB · TP=2</td><td data-label="线上 1017">DeepSeek Flash 1017</td><td data-label="线上 1214">DeepSeek Flash 1214</td></tr>
+            <tr><td data-label="项">日期</td><td data-label="本地 Maya-XS">2026-11-06</td><td data-label="线上 1017">2026-11-13</td><td data-label="线上 1214">2026-12-14</td></tr>
+            <tr><td data-label="项">形式</td><td data-label="本地 Maya-XS">1 个 HTML 文件</td><td data-label="线上 1017">1 个 HTML 文件</td><td data-label="线上 1214">8 个文件：HTML、CSS、6 个模块</td></tr>
+            <tr><td data-label="项">字节</td><td data-label="本地 Maya-XS">91,195</td><td data-label="线上 1017">85,402</td><td data-label="线上 1214">192,216</td></tr>
+            <tr><td data-label="项">行数 / 函数</td><td data-label="本地 Maya-XS">2,333 / 41</td><td data-label="线上 1017">2,317 / 53</td><td data-label="线上 1214">4,513 / 109</td></tr>
+            <tr><td data-label="项">绘制调用 / 帧</td><td data-label="本地 Maya-XS">3</td><td data-label="线上 1017">3</td><td data-label="线上 1214">27</td></tr>
+            <tr><td data-label="项">三角面 / 帧</td><td data-label="本地 Maya-XS">79,584</td><td data-label="线上 1017">125,928</td><td data-label="线上 1214">427,755</td></tr>
+            <tr><td data-label="项">贴图</td><td data-label="本地 Maya-XS">1 张（匾额）</td><td data-label="线上 1017">2 张（匾额、2048 阴影）</td><td data-label="线上 1214">17 组颜色 + 法线，4096 阴影</td></tr>
+            <tr><td data-label="项">阴影</td><td data-label="本地 Maya-XS">几何里的贴地圆片</td><td data-label="线上 1017">2048² 深度图，3×3 PCF</td><td data-label="线上 1214">4096² 深度图，3×3 PCF，只画一次</td></tr>
+            <tr><td data-label="项">开间</td><td data-label="本地 Maya-XS">6 间</td><td data-label="线上 1017">11 间</td><td data-label="线上 1214">9 间 × 进深 5 间</td></tr>
+            <tr><td data-label="项">匾额</td><td data-label="本地 Maya-XS">太和殿</td><td data-label="线上 1017">太和殿</td><td data-label="线上 1214">奉天殿</td></tr>
+          </tbody>
+        </table>
+        <p>下面所有说法，要么来自源码里数出来的数，要么是画面上能看见的东西。源码统计（字节、行数、函数、开间、贴图）是静态遍历；绘制调用和三角面两行是在无头 Chrome 里包住 <code>drawElements</code> 与 <code>drawArrays</code> 计数，取启动后的稳态。有阴影贴图的版本只在启动时画一次阴影，因此那一次不在每帧数字里。</p>
+
+        <h2 id="local">A — 本地，1.6 bit</h2>
+        <figure class="article-figure">
+          <img decoding="async" src="/assets/img/demo-ming-local.jpg" alt="本地 Maya-XS 版：暖橙色黄昏、金色屋顶、两侧配殿、台阶下的铜狮与四周的暗角。" width="1600" height="1000" loading="lazy">
+          <figcaption><span>Maya-XS · DeepSeek V4.1 Flash 1017，2026-11-06。</span><span>91 KB · 单文件</span></figcaption>
+        </figure>
+
+        <p>量化版买的是黄昏：橙色天空、金色屋顶、四角暗角、左右各一座配殿、台阶下蹲着两只铜狮。主殿六间。只有一张贴图——画在 canvas 上的匾额——没有帧缓冲，三次绘制调用。</p>
+
+        <p>它的阴影根本不是阴影贴图，而是塞进几何里的七片深色半透明圆片——殿下一片、顶层一片、两座配殿各一片，另有三片小的：画家的小把戏，多几个多边形，不需要深度缓冲。界面是两个按钮（复位、自转）加一行提示。它更像一个场景，而不是一个建筑的模型。</p>
+
+        <h2 id="online">B — 线上 1017</h2>
+        <figure class="article-figure">
+          <img decoding="async" src="/assets/img/demo-ming-1017.jpg" alt="线上 1017 版：明亮薄雾天光、居中的正面立面、右侧四个视角预设、角落里的经纬度。" width="1600" height="1000" loading="lazy">
+          <figcaption><span>DeepSeek Flash 1017，2026-11-13。</span><span>85 KB · 单文件</span></figcaption>
+        </figure>
+
+        <p>原版走了反方向：明亮薄雾的天光、正中对齐的立面、配殿消失、台基收敛成对称。主殿十一间，匾额写「太和殿」。这次有真的阴影贴图了——2048² 的深度缓冲，用 3×3 PCF 采样——外加第二张贴图画匾额。五次绘制调用，五十三个函数。</p>
+
+        <p>十一间里是五扇门、六扇菱花槛窗，台基上立着两座铜鼎；阴影贴图在启动时用一个独立的深度 pass 画一次。界面也换了：右侧四个视角（正面、侧观、背面、俯瞰），角落里有经纬度，标题下写「1420」，还有一个巡游开关。它更像一张能转的立面，而不是一座你站在里面的院子。</p>
+
+        <h2 id="v1214">C — 1214</h2>
+        <figure class="article-figure">
+          <img decoding="async" src="/assets/img/demo-ming-1214.jpg" alt="线上 1214 版：低角度暖阳下的四分之三视角，三层汉白玉台基上铺着长投影，丹陛有浮雕，匾额竖挂，远处有山。" width="1600" height="1000" loading="lazy">
+          <figcaption><span>DeepSeek Flash 1214，2026-12-14。</span><span>192 KB · 8 个文件</span></figcaption>
+        </figure>
+
+        <p>十二月这版是八个文件：页面、样式表，以及六个 ES 模块——数学、几何、贴图、大殿、庭院、渲染循环。192,216 字节、4,513 行、109 个函数、27 次绘制调用、约 43 万三角面、约 26 个材质批次，阴影贴图 4096²，启动时只画一次。</p>
+
+        <p>画面上是另一种东西了。西南低角度的暖阳、四分之三视角；长投影铺过院子；背光面有冷色补光；远处有山、有云、有薄雾；而殿身表面明显有了材质——屋顶的筒瓦垄和瓦当、垂脊上的走兽与正脊的鸱吻、檐下蓝绿彩画的斗拱、菱花格心的隔扇门、竖着写的「奉天殿」匾额、三层汉白玉台基与雕花栏板、还有刻着云龙与海水江崖的丹陛。</p>
+
+        <p>界面是一块标题、自动巡游、重置视角、一个随相机转动的罗盘、方向键、加减号、触屏；加载时写着「正在营造宫阙」，没有 WebGL2 时给一段能读的降级提示，不留白屏。</p>
+
+        <p>最要紧的计数是大殿本身：面阔九间、每间 4.2 个单位，进深五间；正面九根柱中线、侧面五根，和明代平面一致。周围摆了两条廊庑、一座端门、两座华表、两座带余烬的铜鼎、十八棵松树——布景也是可以数出来的。</p>
+
+        <h2 id="name">名字才是细节</h2>
+        <figure class="article-figure">
+          <img decoding="async" src="/assets/img/demo-ming-detail-titles.jpg" alt="三个标题块并排：本地「太和殿」、线上 1017「太和殿 / HALL OF SUPREME HARMONY · 1420」、线上 1214「奉天殿 / 重檐庑殿 · 金瓦朱垣 · 丹陛云龙」。" width="2400" height="500" loading="lazy">
+          <figcaption><span>标题，从左到右：本地、1017、1214。</span><span>太和殿 · 太和殿 · 奉天殿</span></figcaption>
+        </figure>
+        <figure class="article-figure">
+          <img decoding="async" src="/assets/img/demo-ming-1214-detail.jpg" alt="1214 的檐下特写：竖写「奉天殿」匾额、菱花格心、檐下彩画斗拱与屋面瓦垄。" width="1400" height="700" loading="lazy">
+          <figcaption><span>1214，檐下与匾额。</span><span>竖匾、菱花格心、彩画斗拱</span></figcaption>
+        </figure>
+
+        <p>1214 不止是变大。它画的殿已经不是太和殿，而是奉天殿——永乐十八年（1420）建成时的名字。嘉靖四十一年（1562）改称皇极殿；清顺治二年（1645），清廷改名太和殿，一直叫到今天。前两版把殿叫「太和殿」，页面又标着「明」：用的是清代现名。</p>
+
+        <p>建筑形制跟着名字走。明代奉天殿面阔九间、进深五间，取九五之数；现存太和殿是康熙年间重建的，面阔十一间、进深五间。1214 画的是面阔九间、进深五间，README 里也这么写；1017 画的是十一间；本地那版是六间。于是数字走成 6 → 11 → 9，这不是退步：它跟着名字往回退了一个朝代。</p>
+
+        <blockquote>九间不是比十一间更好的数字，它是匾额上那个名字对应的数字。</blockquote>
+
+        <p>匾额本身也是一个小线索。真匾是竖的：嘉靖朝讨论过「天」字居中的横匾写法，觉得不雅，最后仍是竖匾。1214 竖着挂；1017 和本地那版把字横排。</p>
+
+        <h2 id="detail">细节与布景</h2>
+        <figure class="article-figure">
+          <img decoding="async" src="/assets/img/demo-ming-detail-eaves.jpg" alt="檐下对比：本地屋面光滑、匾额小；1017 瓦格与灯笼、横匾；1214 筒瓦垄、彩画斗拱、菱花格心与竖匾。" width="2400" height="500" loading="lazy">
+          <figcaption><span>檐下，从左到右：本地、1017、1214。</span><span>屋面、斗拱、匾额方向</span></figcaption>
+        </figure>
+        <figure class="article-figure">
+          <img decoding="async" src="/assets/img/demo-ming-detail-base.jpg" alt="台基对比：本地的踏跺与铜狮，1017 的三层栏杆与踏跺，1214 雕花丹陛、栏杆与长投影。" width="2400" height="500" loading="lazy">
+          <figcaption><span>台基与丹陛，从左到右：本地、1017、1214。</span><span>踏跺、栏杆、浮雕丹陛</span></figcaption>
+        </figure>
+        <table class="compare-table">
+          <thead><tr><th>项</th><th>本地 Maya-XS</th><th>线上 1017</th><th>线上 1214</th></tr></thead>
+          <tbody>
+            <tr><td data-label="项">屋顶</td><td data-label="本地 Maya-XS">屋面光滑，没有瓦垄</td><td data-label="线上 1017">瓦格，脊饰简略</td><td data-label="线上 1214">筒瓦垄、瓦当、走兽、鸱吻、彩画斗拱</td></tr>
+            <tr><td data-label="项">殿身</td><td data-label="本地 Maya-XS">红墙、一扇门、格窗</td><td data-label="线上 1017">隔扇门、槛窗、横匾</td><td data-label="线上 1214">菱花格心、彩画额枋、石柱础、竖匾</td></tr>
+            <tr><td data-label="项">台基</td><td data-label="本地 Maya-XS">三层，望柱与栏板</td><td data-label="线上 1017">三层、栏杆、踏跺、素丹陛</td><td data-label="线上 1214">三层、雕花栏板、前后踏跺、云龙海水丹陛</td></tr>
+            <tr><td data-label="项">布景</td><td data-label="本地 Maya-XS">配殿、铜狮、远处宫门</td><td data-label="线上 1017">干净广场、两座铜鼎</td><td data-label="线上 1214">廊庑、端门、华表、带余烬的铜鼎、松柏、远山</td></tr>
+          </tbody>
+        </table>
+
+        <p>哪些对，哪些只是布景？</p>
+        <ul>
+          <li>三版都对：大殿坐在三层汉白玉台基上。真的台基约八米高，三版都给了三层。</li>
+          <li>1214 新做对的：丹陛。真丹陛刻云龙与海水江崖；1214 给它贴了纹样，前两版是素的。</li>
+          <li>1214 新做对的：台基上的铜鼎。真台基上有铜鼎十八座、铜龟铜鹤各一对、日晷与嘉量各一。1017 摆了俩，1214 摆了几座带余烬；都不是实数。</li>
+          <li>本地那版错的：铜狮。铜狮在太和门前，不在大殿台阶下。</li>
+          <li>1214 借来的：两座华表。真华表在天安门前，离殿很远；放进院子是把整条轴线压在一张图里。同理，殿后的端门——按真轴线它在午门以南——和那十八棵松树：三大殿的广场以不种树著称。远山也更像「北京」这个概念，而不是从台基上看出去的景。</li>
+          <li>1214 简化了的：走兽。大殿垂脊下檐两只、上檐三只；真殿每条垂脊十只，是现存古建里唯一的十兽配置。这是简化，不是主张。</li>
+        </ul>
+
+        <p>所以 1214 是整条轴线的舞台布景：殿身的细节是查过的，周围是压缩过的地标。它的 README 也这么说——依据明代宫式建筑特征原创的「数字营造」，不是对某一现存建筑的测绘级复原。这是诚实的定位。1017 是一张量过的立面；1214 是一次重构。一个在研究一座建筑，另一个在讲一种类型。</p>
+
+        <h2 id="ui">界面</h2>
+        <figure class="article-figure">
+          <img decoding="async" src="/assets/img/demo-ming-detail-ui.jpg" alt="界面对比：本地两个胶囊按钮，1017 的经纬度与四视角列表，1214 的两个方形按钮。" width="2400" height="500" loading="lazy">
+          <figcaption><span>控件，从左到右：本地、1017、1214。</span><span>两个按钮 · 视角列表 + 经纬度 · 按钮 + 罗盘</span></figcaption>
+        </figure>
+        <p>同一块画布，三种「访客在做什么」的设想。本地那版给两个胶囊按钮加一行提示：复位、自转，够你看一个场景就行。1017 把场景变成一台观看仪器——右侧四个命名视角，角落经纬度，一个巡游开关。1214 把标题块放在经纬度的位置，把罗盘挪到左下角随相机转动，再补上键盘、加减号和触屏。界面从「看这个」（本地）走到「选一个视角」（1017），再走到「走动并读懂你看到的东西」（1214）。</p>
+
+        <h2 id="light">光、影、表面</h2>
+        <p>光影是最容易量的一条轴，也是趋势最清楚的一条。</p>
+        <ul>
+          <li>本地：暖黄昏、渐变天空、重暗角，阴影是几何——贴地圆片，没有深度缓冲。</li>
+          <li>1017：明亮薄雾、2048² 阴影贴图加 3×3 PCF、雾。</li>
+          <li>1214：西南低角度太阳、长投影、背光面的冷色补光、ACES 色调映射、雾、带 FBM 云的天空着色器，4096² 阴影贴图只在启动时画一次，3×3 PCF 加随角度变化的深度偏移。</li>
+        </ul>
+
+        <p>三版都没有反射、没有环境光遮蔽、没有全局光照。1214 真正加的是「表面」：十七组材质，每组一张颜色图和一张运行时生成的法线图——瓦、汉白玉、雕花石、砖地、彩画、漆木、金、青铜、树叶——由大约 26 条材质定义驱动。多出来的一盏光是冷色补光，而表面之所以对它有反应，是因为现在有法线了。这就是「带阴影的彩色形体」和「有皮肤的建筑」之间的差别。</p>
+
+        <h2 id="numbers">代码那边</h2>
+        <figure class="article-figure">
+          <img decoding="async" src="/assets/img/demo-ming-complexity.svg" alt="柱状图：字节 91,195 / 85,402 / 192,216；行数 2,333 / 2,317 / 4,513；函数 41 / 53 / 109；每帧绘制调用 3 / 3 / 27；每帧三角面 79,584 / 125,928 / 427,755；阴影贴图 无 / 2048 / 4096。" width="1200" height="660" loading="lazy">
+          <figcaption><span>量出来与数出来，本地 · 1017 · 1214。</span><span>每行按自身最大值归一</span></figcaption>
+        </figure>
+        <p>数字从另一侧说了同一件事。1214 的字节是 1017 的 2.25 倍、行数 1.95 倍；函数 109 对 53；每帧绘制调用 27 对 3；三角面 427,755 对 125,928 和 79,584；阴影贴图 4096 对 2048 和无；生成的表面贴图 34 张（17 组颜色/法线）对一张 canvas 匾额和一张深度图；文件 8 个对 1 个。</p>
+
+        <p>代码的形态也变了。1214 更像一个小库：textures.js 返回一套贴图和一张材质定义表；scene.js 造大殿；scene-extras.js 造庭院、宫门和远山；main.js 管相机、着色器和渲染循环。单文件那两版各自是一个长程序；1214 分了层。它还自带 README、预览图和一张用于固定截图的 URL 参数表——它是一个打包好的项目，不是一份文件。</p>
+
+        <h2 id="not">仍然不是受控对比</h2>
+        <ul>
+          <li>权重不同，日期也不同：11 月 6 日、11 月 13 日、12 月 14 日；</li>
+          <li>三次运行的 prompt 和 harness 相同——一句 prompt、DeepSeek Harness——但第一次是本地 Maya-XS 1.6 bit 量化版，后两次走线上端点；这条服务路径并不相同；</li>
+          <li>每个版本只有一次样本，数字是静态统计——没有帧时间、没有 GPU 数据；</li>
+          <li>历史核对是我对着故宫博物院和嘉靖朝的记载做的，不是给模型打分的量表。</li>
+        </ul>
+
+        <p>两样都不用争的结论是：1.6 bit 那份没有崩；下一个 checkpoint 把立面变成了平面图；再下一个把平面图变成了表面；而最后这版是第一个几何和文献对得上的构建。</p>
+
+        <h2 id="take">留下的判断</h2>
+        <p>三版、五周：预算从构图（本地）挪到结构（1017），再挪到材质与历史（1214）。每一步都买到了可核对的东西——一张阴影贴图、一组贴图对、一个开间数、一个匾额方向——同时每一步也买到了眼睛能看见的东西，所以单看图片价值很有限。</p>
+
+        <p>我没预料到的是名字。一个模型如果读过足够的宫室文字，知道明代的大殿叫奉天殿、九间、竖匾，它做的事就和一个只会画一座漂亮太和殿的模型不同。总体上说它不一定更「正确」——华表和松柏仍是布景——但它更诚实地交代了自己在造什么：对一种类型的解读，不是对一处遗址的测绘。</p>
+
+        <p>下一版我会先查的不是光。是开间、匾额、丹陛、台基是否还和名字对得上——以及布景是否还在从三百米外借地标。</p>
+
+        <p class="article-end"><strong>方法 /</strong> 本地版来自 2026-11-06 的存档会话（provider <code>maya</code>，模型 <code>deepseek-v4.1-flash</code>，<code>DeepSeek-V4.1-Flash-1017-GGUF/Maya-XS</code>，131,072 上下文，TP=2）。1017 是 <a href="https://norwinyu.github.io/deepseek-flash-1017-ming-palace/" target="_blank" rel="noopener">deepseek-flash-1017-ming-palace</a> 的根目录；1214 是同一个仓库里的 <code>flash-1214/</code>。前两版的详细对比见<a href="/blog/two-taihe-halls.html">《两座太和殿》</a>。三次运行的 prompt 与 harness 相同（DeepSeek Harness）。字节、行数、函数、开间、贴图数来自对源码的静态统计；每帧绘制调用与三角面是在无头 Chrome 里包住 WebGL 绘制调用计数、取启动后的稳态；阴影贴图尺寸、贴图对数、开间数在着色器与构建代码里抽查过。历史部分依据故宫博物院<a href="http://www.dpm.org.cn/explore/building/236465.html" target="_blank" rel="noopener">「太和殿」页</a>、<a href="https://epaper.gmw.cn/wzb/html/2012-05/12/nw.D110000wzb_20120512_2-08.htm" target="_blank" rel="noopener">《太和殿：四遭火焚》</a>中的嘉靖改匾记载，以及太和殿十只垂脊兽的通行说法。截图是各版首屏，1600×1000。</p>
+      </article>
+
+      <div aria-hidden="true"></div>
+    </div>
+
+    <section class="next-note" aria-labelledby="next-title">
+      <div class="wrap">
+        <div>
+          <p>相关 / 本地</p>
+          <h2 id="next-title">明宫三维</h2>
+        </div>
+        <a href="/zh/work/#ming-palace">
+          <span>看项目页</span>
+          <span class="circle-arrow" aria-hidden="true">→</span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer article-footer">
+    <div class="footer-bottom wrap">
+      <span>© 2026 Norwin Yu</span>
+      <nav class="article-footer-links" aria-label="页脚">
+        <a href="/zh/work/">实验</a>
+        <a href="/zh/ai.html">本地</a>
+        <a href="/zh/open-source.html">开源</a>
+        <a href="/zh/competitions.html">竞赛</a>
+        <a href="/blog/">日志</a>
+        <a href="/zh/about.html">关于</a>
+      </nav>
+      <a href="/blog/">全部笔记 <span aria-hidden="true">→</span></a>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 660" width="1200" height="660" role="img" aria-label="Bar chart comparing the three builds: bytes, lines, functions, draw calls per frame, triangles per frame and shadow map size.">
+  <rect width="1200" height="660" fill="none"/>
+  <g font-family="IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace" fill="#181613">
+    <g font-size="17" fill="#6e685e">
+      <rect x="20" y="22" width="16" height="16" fill="#c2b8a6"/>
+      <text x="44" y="36">Local Maya-XS</text>
+      <rect x="250" y="22" width="16" height="16" fill="#8a8172"/>
+      <text x="274" y="36">Online 1017</text>
+      <rect x="430" y="22" width="16" height="16" fill="#b44e2d"/>
+      <text x="454" y="36">Online 1214</text>
+    </g>
+    <g font-size="15" fill="#6e685e" text-anchor="end">
+      <text x="1180" y="36">per frame, measured in headless Chrome</text>
+    </g>
+
+    <g font-size="22">
+      <text x="20" y="108">Bytes</text>
+      <text x="20" y="196">Lines</text>
+      <text x="20" y="284">Functions</text>
+      <text x="20" y="372">Draw calls</text>
+      <text x="20" y="460">Triangles</text>
+      <text x="20" y="548">Shadow map</text>
+    </g>
+    <g font-size="13" fill="#6e685e">
+      <text x="20" y="126">source size</text>
+      <text x="20" y="214">html + css + js</text>
+      <text x="20" y="302">declared</text>
+      <text x="20" y="390">per frame</text>
+      <text x="20" y="478">per frame</text>
+      <text x="20" y="566">px, one-time pass</text>
+    </g>
+
+    <g>
+      <line x1="240" y1="138" x2="1180" y2="138" stroke="#d9d3c7"/>
+      <line x1="240" y1="226" x2="1180" y2="226" stroke="#d9d3c7"/>
+      <line x1="240" y1="314" x2="1180" y2="314" stroke="#d9d3c7"/>
+      <line x1="240" y1="402" x2="1180" y2="402" stroke="#d9d3c7"/>
+      <line x1="240" y1="490" x2="1180" y2="490" stroke="#d9d3c7"/>
+      <line x1="240" y1="578" x2="1180" y2="578" stroke="#d9d3c7"/>
+    </g>
+
+    <!-- Bytes: 91195 / 85402 / 192216, max 192216, width 700 -->
+    <g>
+      <rect x="240" y="60" width="332" height="16" fill="#c2b8a6"/>
+      <rect x="240" y="82" width="311" height="16" fill="#8a8172"/>
+      <rect x="240" y="104" width="700" height="16" fill="#b44e2d"/>
+      <g font-size="18" fill="#181613">
+        <text x="582" y="74">91,195</text>
+        <text x="561" y="96">85,402</text>
+        <text x="950" y="118">192,216</text>
+      </g>
+    </g>
+    <!-- Lines: 2333 / 2317 / 4513 -->
+    <g>
+      <rect x="240" y="148" width="362" height="16" fill="#c2b8a6"/>
+      <rect x="240" y="170" width="359" height="16" fill="#8a8172"/>
+      <rect x="240" y="192" width="700" height="16" fill="#b44e2d"/>
+      <g font-size="18" fill="#181613">
+        <text x="612" y="162">2,333</text>
+        <text x="609" y="184">2,317</text>
+        <text x="950" y="206">4,513</text>
+      </g>
+    </g>
+    <!-- Functions: 41 / 53 / 109 -->
+    <g>
+      <rect x="240" y="236" width="263" height="16" fill="#c2b8a6"/>
+      <rect x="240" y="258" width="340" height="16" fill="#8a8172"/>
+      <rect x="240" y="280" width="700" height="16" fill="#b44e2d"/>
+      <g font-size="18" fill="#181613">
+        <text x="513" y="250">41</text>
+        <text x="590" y="272">53</text>
+        <text x="950" y="294">109</text>
+      </g>
+    </g>
+    <!-- Draw calls: 3 / 3 / 27 -->
+    <g>
+      <rect x="240" y="324" width="78" height="16" fill="#c2b8a6"/>
+      <rect x="240" y="346" width="78" height="16" fill="#8a8172"/>
+      <rect x="240" y="368" width="700" height="16" fill="#b44e2d"/>
+      <g font-size="18" fill="#181613">
+        <text x="328" y="338">3</text>
+        <text x="328" y="360">3</text>
+        <text x="950" y="382">27</text>
+      </g>
+    </g>
+    <!-- Triangles: 79584 / 125928 / 427755 -->
+    <g>
+      <rect x="240" y="412" width="130" height="16" fill="#c2b8a6"/>
+      <rect x="240" y="434" width="206" height="16" fill="#8a8172"/>
+      <rect x="240" y="456" width="700" height="16" fill="#b44e2d"/>
+      <g font-size="18" fill="#181613">
+        <text x="380" y="426">79,584</text>
+        <text x="456" y="448">125,928</text>
+        <text x="950" y="470">427,755</text>
+      </g>
+    </g>
+    <!-- Shadow map: 0 / 2048 / 4096 -->
+    <g>
+      <rect x="240" y="520" width="0" height="16" fill="#c2b8a6"/>
+      <rect x="240" y="542" width="350" height="16" fill="#8a8172"/>
+      <rect x="240" y="564" width="700" height="16" fill="#b44e2d"/>
+      <g font-size="18" fill="#181613">
+        <text x="240" y="534">none</text>
+        <text x="600" y="556">2048</text>
+        <text x="950" y="578">4096</text>
+      </g>
+    </g>
+  </g>
+</svg>
