@@ -3850,6 +3850,10 @@ html {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
+.comparison-pair.is-quad {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
 .comparison-panel {
   min-width: 0;
   margin: 0;
@@ -3965,7 +3969,8 @@ html {
   }
 
   .comparison-pair,
-  .comparison-pair.is-triple {
+  .comparison-pair.is-triple,
+  .comparison-pair.is-quad {
     grid-template-columns: 1fr;
   }
 

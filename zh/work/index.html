@@ -124,6 +124,7 @@
             <tr><th scope="row">MiniMax H3 TP2</th><td data-label="测什么">22 GB 卡上的多卡杠杆</td><td data-label="模型">DeepSeek Flash</td><td data-label="杠杆">张量并行节点，每个 rank 一个 host 线程</td></tr>
             <tr><th scope="row">dsh-quota</th><td data-label="测什么">工具 / 按路由显示状态</td><td data-label="模型">DeepSeek V4.1 Flash</td><td data-label="杠杆">代码/测试/文档；配置驱动的适配器</td></tr>
             <tr><th scope="row">AI 脉络</th><td data-label="测什么">把一段历史讲成空间</td><td data-label="模型">未记录</td><td data-label="杠杆">83 章铺在 3D 时间线上</td></tr>
+            <tr><th scope="row">牛鞭效应</th><td data-label="测什么">可以看着跑完的模拟</td><td data-label="模型">未记录</td><td data-label="杠杆">scsim 框架 + 3D 客户端 + 60 秒解说；157 个测试；Pages 上回放帧</td></tr>
             <tr><th scope="row">八股图谱</th><td data-label="测什么">把面试准备做成地图</td><td data-label="模型">未记录</td><td data-label="杠杆">66 章 · 12 条轨道 · 问答卡</td></tr>
           </tbody>
         </table>
@@ -653,25 +654,29 @@
     <section class="section" aria-labelledby="study-title">
       <div class="wrap section-head">
         <div class="section-heading"><p class="section-kicker">05 / 学习构建</p><h2 id="study-title">可以把知识走一遍。</h2></div>
-        <p class="section-intro">三个项目，产品本身就是理解，而不是一个分数：一个可以拆开看的操作系统、一条深度学习时间线、一张 Java 后端面试地图。</p>
+        <p class="section-intro">四个项目，产品本身就是理解，而不是一个分数：一个可以拆开看的操作系统、一条能跑出来的供应链、一条深度学习时间线、一张 Java 后端面试地图。</p>
       </div>
-      <div class="wrap comparison-pair is-triple">
+      <div class="wrap comparison-pair is-quad">
         <figure class="comparison-panel">
           <div class="comparison-panel-media"><img decoding="async" src="/assets/img/demo-jsa-os-panel.jpg" alt="JSA OS：桌面与检查器，检查器列出磁盘、中断、进程与系统调用。" width="960" height="600" loading="lazy"></div>
           <figcaption><span class="panel-label">A / 系统</span><strong>JSA OS</strong><span>内核 · VFS · 4 KiB 块 · 检查器</span></figcaption>
         </figure>
         <figure class="comparison-panel">
+          <div class="comparison-panel-media"><img decoding="async" src="/assets/img/demo-bullwhip-panel.jpg" alt="牛鞭效应演示：绿色园区里的五级供应链、卡车、峰值放大读数与各环节订单曲线。" width="960" height="600" loading="lazy"></div>
+          <figcaption><span class="panel-label">B / 供应链</span><strong>牛鞭效应</strong><span>5 级 · 峰值 7.6× · 60 秒解说</span></figcaption>
+        </figure>
+        <figure class="comparison-panel">
           <div class="comparison-panel-media"><img decoding="async" src="/assets/img/demo-ai-relearn-panel.jpg" alt="AI 脉络：由节点组成的 3D 时间线，左侧章节列表、右侧笔记。" width="960" height="600" loading="lazy"></div>
-          <figcaption><span class="panel-label">B / AI 史</span><strong>AI 脉络</strong><span>83 章 · 4 个视图 · 节点笔记</span></figcaption>
+          <figcaption><span class="panel-label">C / AI 史</span><strong>AI 脉络</strong><span>83 章 · 4 个视图 · 节点笔记</span></figcaption>
         </figure>
         <figure class="comparison-panel">
           <div class="comparison-panel-media"><img decoding="async" src="/assets/img/demo-java-interview-panel.jpg" alt="八股图谱：左侧章节轨道，中间三维章节地图。" width="960" height="600" loading="lazy"></div>
-          <figcaption><span class="panel-label">C / Java 后端</span><strong>八股图谱</strong><span>66 章 · 12 条轨道 · 问答卡</span></figcaption>
+          <figcaption><span class="panel-label">D / Java 后端</span><strong>八股图谱</strong><span>66 章 · 12 条轨道 · 问答卡</span></figcaption>
         </figure>
       </div>
       <div class="wrap study-links">
-        <div class="work-links"><a href="https://norwinyu.github.io/jsa-os/" target="_blank" rel="noopener">JSA OS <span aria-hidden="true">↗</span></a><a href="https://norwinyu.github.io/ai-relearn-3d/" target="_blank" rel="noopener">AI 脉络 <span aria-hidden="true">↗</span></a><a href="https://norwinyu.github.io/java-interview-3d/" target="_blank" rel="noopener">八股图谱 <span aria-hidden="true">↗</span></a></div>
-        <p class="work-muted">三个都能直接在浏览器里打开；都不是 benchmark。留着它们，是因为学一台机器时，能戳的东西比一份清单更有用。</p>
+        <div class="work-links"><a href="https://norwinyu.github.io/jsa-os/" target="_blank" rel="noopener">JSA OS <span aria-hidden="true">↗</span></a><a href="https://norwinyu.github.io/bullwhip-demo/" target="_blank" rel="noopener">牛鞭效应演示 <span aria-hidden="true">↗</span></a><a href="https://norwinyu.github.io/bullwhip-demo/watch.html" target="_blank" rel="noopener">60 秒解说 <span aria-hidden="true">↗</span></a><a href="https://norwinyu.github.io/ai-relearn-3d/" target="_blank" rel="noopener">AI 脉络 <span aria-hidden="true">↗</span></a><a href="https://norwinyu.github.io/java-interview-3d/" target="_blank" rel="noopener">八股图谱 <span aria-hidden="true">↗</span></a></div>
+        <p class="work-muted">四个都能直接在浏览器里打开；都不是 benchmark。留着它们，是因为学一台机器时，能戳的东西比一份清单更有用。</p>
       </div>
     </section>
 
