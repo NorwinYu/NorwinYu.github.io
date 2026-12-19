@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Norwin Yu">
+  <title>What survives the conversation — Norwin Yu</title>
+  <meta name="description" content="Five agent-memory systems — Mem0, Zep / Graphiti, Letta, LangMem + LangGraph and Anthropic's memory tool — run through one three-month story, from the facts they keep to the questions they can answer later.">
+  <meta name="theme-color" content="#f7f5ef">
+  <meta name="color-scheme" content="light">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="What survives the conversation — Norwin Yu">
+  <meta property="og:description" content="Five memory systems, one story, and what each keeps when the facts change.">
+  <meta property="og:image" content="https://norwinyu.github.io/assets/img/agent-memory-01-story-en.jpg">
+  <meta property="og:locale" content="en_US">
+  <link rel="alternate" hreflang="en" href="https://norwinyu.github.io/en/blog/what-survives-the-conversation.html">
+  <link rel="alternate" hreflang="zh-CN" href="https://norwinyu.github.io/blog/what-survives-the-conversation.html">
+  <link rel="canonical" href="https://norwinyu.github.io/en/blog/what-survives-the-conversation.html">
+  <link rel="alternate" hreflang="x-default" href="https://norwinyu.github.io/en/blog/what-survives-the-conversation.html">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="preload" href="/assets/fonts/inter-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/css/site.css">
+  <link rel="stylesheet" href="/assets/css/article.css">
+  <script src="/assets/js/site.js" defer></script>
+</head>
+<body class="article-page">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header article-header" data-header>
+    <div class="header-inner wrap">
+      <a class="brand" href="/index.html" aria-label="Norwin Yu — home">
+        <span class="brand-mark" aria-hidden="true">N<span>Y</span></span>
+        <span class="brand-text"><strong>Norwin Yu</strong><small>AI usage research</small></span>
+      </a>
+      <nav class="article-nav" aria-label="Article navigation">
+        <a href="/work/">Experiments</a>
+        <a href="/ai.html">Local</a>
+        <a href="/en/blog/" aria-current="page">Journal</a>
+        <a href="/about.html">About</a>
+      </nav>
+      <a class="lang-switch" href="/blog/what-survives-the-conversation.html" hreflang="zh-CN">中文</a>
+      <span class="availability"><i aria-hidden="true"></i>Open to research conversations</span>
+    </div>
+  </header>
+
+  <main id="main">
+    <header class="article-hero">
+      <div class="wrap">
+        <a class="back-link" href="/en/blog/"><span aria-hidden="true">←</span> All notes</a>
+        <p class="article-kicker"><span class="is-accent">AI systems</span><i aria-hidden="true"></i><span>Agent memory</span><i aria-hidden="true"></i><span>Implementation notes</span></p>
+        <h1>What survives<br><em>the conversation.</em></h1>
+        <p class="article-deck">Five memory systems, one fictional user, and three months of facts, reversals and corrections. The difference is what each keeps when the story changes.</p>
+        <p class="article-cn">Mem0's facts, Zep's expiring edges, Letta's Git-backed MemFS, LangMem's two layers and Anthropic's client-owned files — and the questions each lets you ask later.</p>
+        <div class="article-meta">
+          <span><i aria-hidden="true"></i>Norwin Yu</span>
+          <span>December 2026</span>
+          <span>23 min</span>
+          <span>Research note / 23</span>
+        </div>
+        <p class="ai-disclosure">Writing: AI-drafted · Sources and review: Norwin Yu</p>
+      </div>
+    </header>
+
+    <div class="article-layout wrap">
+      <aside class="article-aside">
+        <p class="mono-label">Contents</p>
+        <nav class="article-toc" aria-label="Article contents">
+          <a href="#lens">Five questions</a>
+          <a href="#mem0">Mem0</a>
+          <a href="#zep">Zep / Graphiti</a>
+          <a href="#letta">Letta</a>
+          <a href="#langmem">LangMem + LangGraph</a>
+          <a href="#anthropic">Anthropic</a>
+          <a href="#paths">One question, five routes</a>
+          <a href="#compare">What actually differs</a>
+          <a href="#choose">Choosing a shape</a>
+          <a href="#limits">Limits and adjacent systems</a>
+          <a href="#closing">What I take from it</a>
+        </nav>
+        <dl class="article-aside-facts">
+          <div><dt>Test</dt><dd>One user, 5 sessions</dd></div>
+          <div><dt>Systems</dt><dd>5 memory designs</dd></div>
+          <div><dt>Scenario</dt><dd>Illustrative, not a benchmark</dd></div>
+          <div><dt>Docs read</dt><dd>December 2026</dd></div>
+        </dl>
+      </aside>
+
+      <article class="article-body">
+        <p>On 10 April 2026, Lin Xia opens a chat and gives an assistant a compact brief. She works on the billing team at Acme, writes Go, lives in Hangzhou, and keeps the team's databases on Postgres 15 with a Q3 upgrade to 16 on the roadmap. She likes answers to start with the conclusion, and code examples in Python.</p>
+
+        <p>By July, three of those facts have moved. The upgrade was cancelled on 25 April because of a partition-migration problem. She has moved to Shanghai. A migration checklist was bounced back by review for missing its rollback step; the next checklist should put rollback first. The team also decided, on a Tuesday in June, that Wednesdays are not for releases. In a new chat, someone types: Where does Lin Xia live now — and where did she live in April? What is the billing database plan now — and what was it in April? Why was the last review rejected? Can the team ship on a Wednesday?</p>
+
+        <p>Five memory systems are often reached for when an assistant needs this kind of continuity: Mem0, Zep / Graphiti, Letta, LangMem with LangGraph, and Anthropic's memory tool with context editing. This note runs the same story through all five. It is not a benchmark: no API keys were spent and no vendor leaderboard was reproduced. It is a reading of public documentation as of December 2026. <strong>Lin Xia is an invented person: the name and every personal detail below are fictional.</strong> She is only the common thread that makes the differences visible. Every extracted string, graph edge, JSON document and file below is illustrative — an LLM's actual extraction will differ — but the structures and the policy choices are real.</p>
+
+        <figure class="article-figure">
+          <img decoding="async" src="/assets/img/agent-memory-01-story-en.jpg" alt="Timeline of five sessions from April to June, followed by four questions asked in a new July session." width="1400" height="830" loading="eager">
+          <figcaption><span>One story, five sessions, four questions in a fresh chat.</span><span>Illustrative scenario</span></figcaption>
+        </figure>
+
+        <table class="compare-table">
+          <thead><tr><th>Date</th><th>Session</th><th>What is said</th><th>Why it matters</th></tr></thead>
+          <tbody>
+            <tr><td data-label="Date">04-10</td><td data-label="Session">S1</td><td data-label="What is said">Name, Hangzhou, Acme billing, Go; Postgres 15 → 16 planned for Q3; conclusion first, Python examples.</td><td data-label="Why it matters">Profile, project fact, future plan, style preference.</td></tr>
+            <tr><td data-label="Date">04-25</td><td data-label="Session">S2</td><td data-label="What is said">The upgrade is dropped; the team stays on Postgres 15 because the partition migration is blocked.</td><td data-label="Why it matters">A reversed decision with a reason that must stay attached.</td></tr>
+            <tr><td data-label="Date">05-18</td><td data-label="Session">S3</td><td data-label="What is said">Moved to Shanghai; default timezone Asia/Shanghai.</td><td data-label="Why it matters">An old value that is no longer true, but still matters for April.</td></tr>
+            <tr><td data-label="Date">06-07</td><td data-label="Session">S4</td><td data-label="What is said">Team rule: no Wednesday releases.</td><td data-label="Why it matters">A standing constraint rather than a biography fact.</td></tr>
+            <tr><td data-label="Date">06-20</td><td data-label="Session">S5</td><td data-label="What is said">Review rejected for a missing rollback step; write rollback before forward. A 40KB tool log is in the thread.</td><td data-label="Why it matters">An episodic lesson, and a lot of context that could be cleared.</td></tr>
+          </tbody>
+        </table>
+
+        <h2 id="lens">Five questions, not five databases</h2>
+        <p>A language model remembers only what is in its context window at inference time. Memory is the machinery around that window: what gets written down, where it lives, how it comes back, what happens when it turns out to be wrong. Retrieval over a read-only corpus looks similar on a diagram, but a memory is written by or about the interaction it describes. It therefore needs a policy for revisions, contradictions, attribution and deletion.</p>
+        <p>All five systems below answer the same five questions. Most arguments about memory are really arguments about which answers are fixed by the framework and which are left to the application.</p>
+        <ol>
+          <li><strong>The unit.</strong> Is a memory a sentence, a time-stamped edge with an episode attached, a file in a directory, a namespaced document, or simply whatever bytes the model wrote?</li>
+          <li><strong>Who writes.</strong> A pipeline after each turn, an ingesting agent, the main agent in the hot path, a background job, or the model calling a tool?</li>
+          <li><strong>The old value.</strong> When a fact changes, is the previous version kept and ranked lower, invalidated with a date but preserved, overwritten with a commit trail, or left to whatever the writer chose?</li>
+          <li><strong>Recall.</strong> Vector similarity, keyword search, entity links, graph traversal, time filters, an always-loaded file, a keyed lookup — or the model deciding to open something?</li>
+          <li><strong>Responsibility.</strong> Who pays the tokens and the latency, who chooses what enters the prompt, who enforces scope and deletion, and who is accountable when the wrong past is recalled?</li>
+        </ol>
+
+        <h2 id="mem0">Mem0: the world as dated facts</h2>
+        <p>Mem0 sits between the application and the model. After a useful exchange the app calls <code>add</code> with the messages and a scope; before a model call it calls <code>search</code> with a query and filters. Mem0 returns ranked memories, and the application chooses which of them to put in the prompt. It is the most drop-in of the five: the unit is a short fact string, not a file tree or a state machine.</p>
+
+        <p>The current v3 algorithm is deliberately simpler than its predecessor. A single LLM pass extracts durable facts from the new messages; the system first checks related existing memories so it does not store the same point twice. User statements and assistant-generated facts both count — if the assistant confirmed a booking, that confirmation can become memory too. Extraction is <strong>ADD-only</strong>: nothing is overwritten or deleted during ingestion. What changes is that both old and new facts remain, with the temporal context extracted along the way; relevance is settled at retrieval rather than at write time.</p>
+
+        <p>After extraction, redundant facts are removed, each memory is embedded, and entities — people, places, organisations, products, concepts — are pulled out and attached to the memory. The stores then divide the lookup work. A SQL database holds facts and metadata and is the documented source of truth for each memory; a vector database holds embeddings; an entity store holds the entities used to boost memories that share them with the query. On Mem0 Platform, those entities and the memories that mention them form a built-in graph: nodes are entities and memories, connected by co-occurrence and shared context. It is not a typed relationship graph; there is no schema that says Alice <em>manages</em> Bob. On the open-source path the old external graph-store integration has been removed: retrieval is vector search plus an optional reranker and an entity-overlap boost.</p>
+
+        <figure class="article-figure">
+          <img decoding="async" src="/assets/img/agent-memory-02-mem0-en.png" alt="Mem0: write path from messages through one LLM pass into SQL, vectors and entities; read path from search through four signals to what the app puts in the prompt." width="1400" height="700" loading="lazy">
+          <figcaption><span>Facts are extracted once, then met again through four retrieval signals.</span><span>Figure 01 · Mem0 v3</span></figcaption>
+        </figure>
+
+        <p>On Platform, <code>search</code> fuses four signals into one score between 0 and 1: semantic similarity over embeddings, BM25 keyword matching, an entity boost from the graph, and a temporal signal that compares time metadata extracted at write time with the query's temporal intent. The defaults are worth knowing because they set the character of the system: <code>top_k</code> 10 (range 1–1000), a similarity threshold of 0.1, and reranking off unless requested. The response keeps the familiar shape of memory, score, metadata, categories and timestamps; a caller should tune thresholds against its own queries. <code>add</code> is asynchronous on Platform and returns an event id, and filters such as <code>user_id</code>, <code>agent_id</code>, <code>run_id</code> and metadata are the only thing standing between “memory” and mixing people up.</p>
+
+        <p>Run the story through it and the result is a pile of clean sentences. The move to Shanghai may produce “Lin Xia moved from Hangzhou to Shanghai”; the cancelled upgrade may produce “the team stayed on Postgres 15 because the partition migration is blocked”. Because the algorithm only adds, the earlier “planned upgrade to Postgres 16” and “based in Hangzhou” have not vanished. Ask “where does Lin Xia live now?” and temporal signals are supposed to rank the newer fact higher; ask what the plan was in April and the older record is still there to find. But nothing declares the old fact formally invalid. If two memories disagree and both surface, the model has to reconcile them from their wording and timestamps. To correct or remove a memory the application calls <code>update</code> or <code>delete</code> explicitly, or relies on expiry. And because extraction produces facts, the original review log is not kept by default; <code>infer=False</code> stores input verbatim at the cost of losing that structured extraction, or the application keeps raw records elsewhere.</p>
+
+        <p>Version matters here. The 2025 paper and earlier versions described two LLM passes, an extract-and-merge cycle, and explicit ADD / UPDATE / DELETE / NOOP decisions against the most similar memories, with an optional external graph store. The current v3 documentation describes single-pass ADD-only extraction, built-in graph memory on Platform, and hybrid retrieval. Reading an old Mem0 diagram against today's API is a reliable way to become confused.</p>
+
+        <p><strong>Sources /</strong> <a href="https://docs.mem0.ai/core-concepts/how-it-works" target="_blank" rel="noopener">How Mem0 works</a> · <a href="https://docs.mem0.ai/migration/platform-v2-to-v3" target="_blank" rel="noopener">v3 migration</a> · <a href="https://docs.mem0.ai/platform/features/graph-memory" target="_blank" rel="noopener">Graph memory</a></p>
+
+        <h2 id="zep">Zep / Graphiti: facts expire, history does not</h2>
+        <p>Zep and Graphiti make the opposite bet. Instead of flattening the story into independent sentences, they build a temporal knowledge graph. Graphiti is the open-source engine: it handles entity and edge extraction, a bi-temporal model, fact invalidation and hybrid retrieval. Zep is the managed Context Graph built on top, adding observations, cross-scope auto search and governance. On the open-source path, the graph is the memory.</p>
+
+        <p>The write unit is an <strong>Episode</strong>: one ingestion event with a body, a source and a <code>reference_time</code>. Episodes can be text, messages in <code>speaker: message</code> form, or structured JSON. An episode is itself a node; every entity found while ingesting it is linked back with a <code>MENTIONS</code> edge, which is how the graph keeps provenance. An LLM extracts entities and fact edges from the episode; entity resolution matches new names against existing nodes and edges so “Lin Xia” does not fork into five people; custom entity and edge types can be declared. Edge names arrive as labels such as <code>WORKS_AT</code>, <code>LIVES_IN</code> or <code>OWNS</code>.</p>
+
+        <p>Facts live on edges, and an edge carries two timelines at once. One is the world's time: when the fact became true and when it stopped being true. The other is the system's time: when it recorded the edge and when it marked it invalid. Those are four fields, not two:</p>
+        <table class="compare-table">
+          <thead><tr><th>Field</th><th>Question it answers</th></tr></thead>
+          <tbody>
+            <tr><td data-label="Field"><code>valid_at</code></td><td data-label="Question it answers">When did the fact become true in the world?</td></tr>
+            <tr><td data-label="Field"><code>invalid_at</code></td><td data-label="Question it answers">When did it stop being true?</td></tr>
+            <tr><td data-label="Field"><code>created_at</code></td><td data-label="Question it answers">When did the system create this edge?</td></tr>
+            <tr><td data-label="Field"><code>expired_at</code></td><td data-label="Question it answers">When did the system mark it invalid?</td></tr>
+          </tbody>
+        </table>
+        <p>Valid and invalid times are inferred from what the episode says and its <code>reference_time</code>. “Bob works at Acme” takes the episode's reference time; “Bob started at Acme a week ago” pushes <code>valid_at</code> back a week. When new information contradicts an old edge, the system does not delete the edge. It writes <code>invalid_at</code> and <code>expired_at</code>, keeps the old edge for history, and adds the new fact with its own validity. That is what makes “was true in April” a different query from “is true now”, answered by filters rather than by re-reading prose.</p>
+
+        <figure class="article-figure">
+          <img decoding="async" src="/assets/img/agent-memory-03-zep-en.png" alt="Validity bars for Lin Xia in Hangzhou and Shanghai and for the billing team on Postgres 16 and 15, with the four timestamp fields explained below." width="1400" height="800" loading="lazy">
+          <figcaption><span>Invalidated bars stay; a date filter selects the April view or the current one.</span><span>Figure 02 · Zep / Graphiti</span></figcaption>
+        </figure>
+
+        <p>For Lin Xia's story, the move gives a bar for “lives in Hangzhou” that ends on 18 May and a “lives in Shanghai” bar that runs to now. The database reversal gives a “planned upgrade to Postgres 16” bar for 10–25 April and a “uses Postgres 15” bar from 25 April. The reason — the partition migration — stays in Episode E2, which the edge or entity can still be traced back to through mentions. Ask a current-state question and a search can filter for edges with no <code>invalid_at</code>. Ask about 28 April and a date filter selects the bars that cover that day. Ask how the billing project connects to a library or a person and a breadth-first walk around the seed nodes can collect the neighbourhood.</p>
+
+        <p>Retrieval in Graphiti is vector similarity plus BM25 plus optional BFS graph traversal, fused with reciprocal rank fusion by default; rerankers include MMR, a cross-encoder, node distance and episode mentions. Graphiti's documentation describes no LLM-in-the-loop reranking for its hybrid search. Zep v4 adds <code>graph.get_context</code> (auto search), which retrieves across facts, entity summaries, derived observations and thread summaries, applies a cross-scope rerank, and packs the result into a context block bounded by <code>max_characters</code> — 2,500 by default, up to 50,000. It can also turn a phrase such as “last week” into a time window. Observations are a Zep platform construct rather than a raw Graphiti feature: durable, evidence-backed patterns derived from clusters of facts across entities, regenerated when new evidence arrives and retired when superseded. They are read-only; they follow the graph.</p>
+
+        <p>The price is weight. Every episode can mean LLM extraction calls, entity resolution and graph maintenance; timestamps are only as good as the source's reference time. If every question is “what is the user's preferred tone?”, this is machinery for a problem you do not have. If questions are “what changed, when, on whose evidence, and what did we think before?”, the graph is doing the work the other systems leave to the reader.</p>
+
+        <p><strong>Sources /</strong> <a href="https://help.getzep.com/graphiti/getting-started/overview" target="_blank" rel="noopener">Graphiti overview</a> · <a href="https://help.getzep.com/facts" target="_blank" rel="noopener">Facts</a> · <a href="https://help.getzep.com/searching-the-graph" target="_blank" rel="noopener">Searching the graph</a> · <a href="https://help.getzep.com/observations" target="_blank" rel="noopener">Observations</a></p>
+
+        <h2 id="letta">Letta: a Git repository the agent edits</h2>
+        <p>Letta comes at memory from the agent-runtime side. Its current mechanism is <strong>MemFS</strong>: a Git-backed memory file system that belongs to each agent, projected onto the machine where the agent runs as a real checkout. The agent reads and edits it with ordinary file tools. Memory is addressed by path — a block labelled <code>persona</code> is projected as <code>persona.md</code>; choosing a label is choosing where the memory lives and whether it stays in context.</p>
+
+        <p>The tree is the policy. Files at the root are loaded into the system prompt on every turn: identity, durable user preferences, critical project facts, workflow rules. A subdirectory with its own <code>MEMORY.md</code> stays out of context until needed; its index and its name act as signposts the agent can follow. Files are Markdown with optional YAML frontmatter for a name and description. <code>skills/</code> under the memory root holds agent-owned skills, versioned with the rest of memory. This is progressive disclosure done with a file system rather than a retriever.</p>
+
+        <figure class="article-figure">
+          <img decoding="async" src="/assets/img/agent-memory-04-letta-en.png" alt="Letta MemFS directory tree on the left; root files always in the prompt and subfolder files read on demand on the right." width="1400" height="780" loading="lazy">
+          <figcaption><span>Root files are paid for every turn; subfolders wait behind their own index.</span><span>Figure 03 · Letta MemFS</span></figcaption>
+        </figure>
+
+        <p>By default MemFS has no semantic or vector index. The agent finds memory with ordinary file search and read tools. A <code>memfs-search</code> mod can add keyword search without dependencies and semantic or hybrid search through QMD; conversation-history search is a separate path (<code>letta messages search</code> on the cloud, full-text locally). The no-vector default is the point: rows are readable, diffable and editable, and there is no opaque chunk ranking between the agent and its notes. The cost is that recall depends on the agent choosing to look.</p>
+
+        <pre><code># human.md         (root file: loaded every turn)
+- Lin Xia: backend on Acme billing; based in Shanghai
+  since 2026-05-18 (was Hangzhou); timezone Asia/Shanghai
+- Answer: conclusion first; code examples in Python
+
+# projects/billing.md   (in a subfolder: read on demand)
+- Postgres 15; upgrade to 16 dropped 2026-04-25
+- blocker: partition migration</code></pre>
+
+        <p>Writes are commits. Every memory edit is committed to the MemFS repository, which gives version history, conflict resolution and a clear line between saved memory and uncommitted changes. For cloud agents commits push back to the hosted repository, so another machine's projection picks them up; local-only agents commit to a repository on the current machine and the user is responsible for backups. Memory subagents such as dreaming and memory doctor use git worktrees to update concurrently without blocking the main agent. Multiple cloud agents can share a Git-backed repository attached beside their own MemFS: they read and edit it with normal tools, commit, push, and pull each other's commits.</p>
+
+        <p>Maintenance has explicit commands as well as background agency. <code>/init</code> bootstraps or refreshes memory for the current project; <code>/remember</code> teaches one lesson explicitly, the agent decides where it belongs and commits; <code>/doctor</code> audits placement, duplication and system-prompt token usage; <code>/memory</code> or the web Memory view lets a person inspect files, the memory graph, commit history and diffs; a reorganise workflow backs up the repository before splitting large files, merging duplicates or restructuring the hierarchy. <strong>Dreaming</strong> uses background subagents to review recent conversations, consolidate durable lessons and update memory without interrupting the active exchange. It can be triggered after a set number of completed steps or when the context window is compacted, and an optional review pass has another background conversation revise proposed updates — more tokens, and no prompt to the user. Dreaming is not a separate memory store; it is an editor of MemFS.</p>
+
+        <p>In the story, the agent might keep <code>human.md</code> at the root with current location, timezone and reply style; <code>projects/billing.md</code> with the current database state and the drop date; <code>preferences/release.md</code> with the Wednesday freeze; and <code>lessons/migration-checklist.md</code> with the rollback-first rule. A July question about the database can be answered after reading the index and opening one file. A July question about what the plan was in April is harder: the current file says Postgres 15 and that 16 was dropped; the old wording may exist only in a Git commit. The history is there, but there is no built-in as-of retrieval that surfaces it into the prompt by itself. Root files are small on purpose because every token in them is paid on every turn.</p>
+
+        <p>It is worth knowing what MemFS replaced. The 2023 MemGPT paper framed the model as an operating system: a <em>main context</em> of system instructions, editable core memory blocks and a message queue; an <em>external context</em> of recall memory (searchable conversation history) and archival memory (a vector store). The agent used tools to page information between the two. Letta then exposed memory blocks as a first-class feature. Current Letta documentation calls the old memory-block and shared-block APIs legacy and says all Letta agents use MemFS. Most “Letta architecture” diagrams in circulation still draw core, recall and archival memory; they describe the lineage, not the 2026 default.</p>
+
+        <p><strong>Sources /</strong> <a href="https://docs.letta.com/concepts/memfs" target="_blank" rel="noopener">MemFS</a> · <a href="https://docs.letta.com/configuration/memory" target="_blank" rel="noopener">Memory &amp; dreaming</a> · <a href="https://docs.letta.com/concepts/shared-memory" target="_blank" rel="noopener">Shared memory</a></p>
+
+        <h2 id="langmem">LangMem + LangGraph: state is not memory</h2>
+        <p>LangGraph is a runtime for stateful graphs; LangMem is a toolkit of memory operations that plugs into it. The first distinction it enforces is between two persistence problems that are often blurred. A <strong>thread</strong> is one conversation: its state — the message list plus any custom fields such as uploaded files, retrieved documents or generated artefacts — is persisted by a <strong>checkpointer</strong>, typically snapshotted at each super-step. State is read at the start of the next step, so the same <code>thread_id</code> can resume, replay or pause for human input. That is continuity inside one conversation, not memory across conversations. Long conversations still need context management: trim, summarise or filter older messages.</p>
+
+        <p><strong>BaseStore</strong> is the other half: a long-term store of JSON documents addressed by a namespace tuple and a key. A namespace might be <code>("acme_corp", user_id, "code_assistant")</code>; it can be hierarchical, templated from runtime configuration, and backed by a database. You can <code>get</code> a document by key, <code>put</code> a new one, or <code>search</code> with a query and metadata filters; an optional embedding index adds vector similarity. Nothing is injected automatically. A node in the graph, an agent tool or a background job has to ask for the memory and place it in the prompt.</p>
+
+        <figure class="article-figure">
+          <img decoding="async" src="/assets/img/agent-memory-05-langmem-en.png" alt="Two layers: thread state snapshots under a checkpointer, and BaseStore records with LangMem write paths." width="1400" height="760" loading="lazy">
+          <figcaption><span>A new thread starts empty; cross-thread knowledge has to come through the store.</span><span>Figure 04 · LangMem + LangGraph</span></figcaption>
+        </figure>
+
+        <p>LangMem supplies the operations that turn conversations into store contents. Its core pattern is a memory manager: it accepts one or more conversations and the current memory state, prompts an LLM to decide how to expand or consolidate that state, and returns the updated memories; a store manager persists the upsert and deletes. The core API has no storage dependency and can be used functionally. LangMem distinguishes three memory types, which map to familiar psychological labels but have concrete shapes here. <strong>Semantic</strong> memory holds facts and knowledge, either as a <em>profile</em> — one JSON document updated as a whole — or as a <em>collection</em> of individual records. <strong>Episodic</strong> memory records past experiences, often with fields such as observation, thoughts, action and result, so successful episodes can return as few-shot examples. <strong>Procedural</strong> memory holds how the agent should behave: prompts, personas and rules, which a prompt optimiser can rewrite from trajectories and feedback.</p>
+
+        <p>Writes can happen in two places. On the <strong>hot path</strong>, the agent calls memory tools during the conversation to create, update, delete or search records; changes are immediate and visible, but the agent spends attention on memory and the user waits. In the <strong>background</strong>, a reflection or store manager runs after the conversation or during idle time: it reads conversations and current memory state, decides what to add, update, merge or remove, and writes the result. That costs no user latency at the price of delayed availability and another model call. In LangMem's vocabulary these are conscious and subconscious formation.</p>
+
+        <p>In the story, S1 lives in a checkpoint under its own thread id. In July, a new thread starts with an empty message list; a store lookup under <code>("acme", "linxia")</code> might return a profile with Shanghai and the preferred answer style, a billing record with current and rejected plans, an episodic record for the migration checklist, and a procedural document for team release rules. Whether “what did we plan in April?” is answerable depends less on LangGraph than on the schema chosen: a profile overwritten in place forgets April; a collection with dated records keeps both. Shared team rules fit under a team namespace — if the application exposes it — and the namespace is also where isolation comes from. LangMem and LangGraph give you the primitives and ask you to own the policy.</p>
+
+        <p><strong>Sources /</strong> <a href="https://langchain-ai.github.io/langmem/concepts/conceptual_guide/" target="_blank" rel="noopener">LangMem conceptual guide</a> · <a href="https://docs.langchain.com/oss/python/concepts/memory" target="_blank" rel="noopener">LangGraph memory overview</a></p>
+
+        <h2 id="anthropic">Anthropic: only what the model writes down</h2>
+        <p>Anthropic's memory tool and context editing are two separate capabilities, and keeping them apart is most of the understanding. The <strong>memory tool</strong> (<code>memory_20250818</code>) lets Claude store and retrieve information across conversations in a directory of memory files. It is client-side. A tool-use block asks to <code>view</code>, <code>create</code>, <code>str_replace</code>, <code>insert</code>, <code>delete</code> or <code>rename</code> something under <code>/memories</code>; the application implements those operations and returns the result as a <code>tool_result</code>. The bytes live wherever the application decides — local disk, a database, object storage. Anthropic does not keep a memory store for the model, and the tool ships no extraction pipeline, embedding index or graph. The application also decides whether the same directory is mounted in the next session; if it is not, the file persisted but the model did not get it as memory.</p>
+
+        <figure class="article-figure">
+          <img decoding="async" src="/assets/img/agent-memory-06-anthropic-en.png" alt="Three columns: files under memories, the Claude tool-use loop, and a context window before and after old tool results and thinking blocks are cleared." width="1400" height="780" loading="lazy">
+          <figcaption><span>The notebook lives in the application; the cleared window lives in the API.</span><span>Figure 05 · Anthropic memory tool + context editing</span></figcaption>
+        </figure>
+
+        <p><strong>Context editing</strong> is different in kind. It is server-side management of the current conversation's context window, with two strategies in the current documentation. <code>clear_tool_uses_20250919</code> clears older tool results once a trigger threshold is reached; it can be configured with a token trigger, how many recent tool uses to keep, a minimum number to clear, excluded tools and a placeholder that replaces the cleared text. <code>clear_thinking_20251015</code> manages extended-thinking blocks, and requires thinking to be enabled. Neither stores anything for later. They reduce what the model has to attend to in a long session, and they are useful alongside a memory tool because the two do different jobs: the model can write a durable note before old tool output is cleared.</p>
+
+        <p>Run the story through the tool pair. The model might create <code>/memories/user_profile.md</code> on 10 April, edit the location line in May, write <code>/memories/projects/billing.md</code> after the reversal, and add a line about Wednesday releases after 7 June. Whether the April plan survives depends on whether it used <code>str_replace</code> or appended a dated line; the tool has no invalidation semantics. In S5, 40KB of review log sits in a tool result. Later, when the session grows past the configured trigger, <code>clear_tool_uses</code> can remove that old result and <code>clear_thinking</code> can drop old reasoning blocks. If the model wrote a rollback-first lesson into <code>/memories/lessons/</code>, it is still on disk; if it did not, the detail exists no longer. When a July session starts, the application mounts the directory and the model has to decide to view it. There is no background pass that reads the chats and updates a profile for it.</p>
+
+        <p>This makes the Anthropic path the thinnest and the least opinionated: a file-tool schema plus a well-behaved model, with all storage, search, retention, path validation, tenant isolation and prompt-injection defence owned by the application. Memory files are untrusted data written by a model, not instructions to follow; a page or tool output that gets saved into memory could otherwise become a persistent injection. The path should be validated against traversal and symlinks, and users should be able to see and delete what is kept. Claude Code's <code>CLAUDE.md</code> and auto-memory are a different, product-level file-memory design, not this API capability.</p>
+
+        <p><strong>Sources /</strong> <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/memory-tool" target="_blank" rel="noopener">Memory tool</a> · <a href="https://platform.claude.com/cookbook/tool-use-memory-cookbook" target="_blank" rel="noopener">Memory cookbook</a> · <a href="https://platform.claude.com/docs/en/build-with-claude/context-editing" target="_blank" rel="noopener">Context editing</a></p>
+
+        <h2 id="paths">One question, five routes</h2>
+        <p>Compare the routes for one two-part question: “Where does Lin Xia live now — and where did she live in April?” Every system could answer the first part if it has been fed and written correctly. The second part separates them.</p>
+        <table class="compare-table">
+          <thead><tr><th>System</th><th>The route</th><th>What can go wrong</th></tr></thead>
+          <tbody>
+            <tr><td data-label="System">Mem0</td><td data-label="The route">Embed the query, apply scope, combine semantic, keyword, entity and temporal signals; both the old and the new fact exist, and temporal intent should lift Shanghai for “now”.</td><td data-label="What can go wrong">Both facts can surface; the model must reconcile them. Nothing marks the Hangzhou fact invalid.</td></tr>
+            <tr><td data-label="System">Zep / Graphiti</td><td data-label="The route">Search current edges (no <code>invalid_at</code>) for Shanghai; apply a date filter at 28 April to select the Hangzhou edge that was valid then.</td><td data-label="What can go wrong">Valid times are inferred and only as good as the episode's reference time and extraction.</td></tr>
+            <tr><td data-label="System">Letta</td><td data-label="The route">The root file already in the prompt says Shanghai; the April value appears only if the file keeps history or the agent inspects a Git commit.</td><td data-label="What can go wrong">For the current answer, nothing. Past state is in version control, not in an as-of retrieval index.</td></tr>
+            <tr><td data-label="System">LangMem + LangGraph</td><td data-label="The route">A new thread has an empty state; the application searches the user's namespace and injects the record(s).</td><td data-label="What can go wrong">A profile overwritten in place forgets April; a dated collection keeps it. The schema decides.</td></tr>
+            <tr><td data-label="System">Anthropic</td><td data-label="The route">The app mounts the same <code>/memories</code>; the model chooses to <code>view</code> or read <code>user_profile.md</code>.</td><td data-label="What can go wrong">If the file was overwritten, April is gone. If the model never saved or never looks, there is no memory at all.</td></tr>
+          </tbody>
+        </table>
+        <p>The current answer converges across all five when every pipeline has been fed. The divergence opens on the older question, and widens further on “why did it change?”, “what did we believe on that date?”, “who told us that?” and “what should you do when you no longer know?”. Those are exactly the questions a memory system is for.</p>
+
+        <h2 id="compare">What actually differs</h2>
+        <table class="compare-table">
+          <thead><tr><th>System</th><th>Unit and writer</th><th>When a fact changes</th><th>How it comes back</th><th>Reach for it when</th></tr></thead>
+          <tbody>
+            <tr><td data-label="System">Mem0</td><td data-label="Unit and writer">Extracted fact; a pipeline after <code>add</code></td><td data-label="When a fact changes">Kept; newer ranked higher; deletion is explicit</td><td data-label="How it comes back">Semantic + BM25 + entity + temporal, fused to one score</td><td data-label="Reach for it when">You want plug-in user / agent facts with little ceremony</td></tr>
+            <tr><td data-label="System">Zep / Graphiti</td><td data-label="Unit and writer">Time-stamped edge + Episode; ingestion pipeline</td><td data-label="When a fact changes">Invalidated with dates, retained for history</td><td data-label="How it comes back">Vector + BM25 + optional graph BFS, RRF, date filters</td><td data-label="Reach for it when">When, whether and why matter; you need history and provenance</td></tr>
+            <tr><td data-label="System">Letta</td><td data-label="Unit and writer">File in a per-agent Git repo; agent and background dreaming</td><td data-label="When a fact changes">Current file edited and committed; old text in history</td><td data-label="How it comes back">Always-on root files; indexed reads of subfolders</td><td data-label="Reach for it when">You want an agent-curated, inspectable, versioned workspace</td></tr>
+            <tr><td data-label="System">LangMem + LangGraph</td><td data-label="Unit and writer">Thread state + namespaced JSON records; tools or manager</td><td data-label="When a fact changes">Schema-dependent: overwrite, merge, or keep records</td><td data-label="How it comes back">Checkpointer resume; store get / search / filter</td><td data-label="Reach for it when">You already build on LangGraph and want composable primitives</td></tr>
+            <tr><td data-label="System">Anthropic Memory Tool</td><td data-label="Unit and writer">Files in app storage; the model calls a tool</td><td data-label="When a fact changes">Whatever the model wrote; no invalidation semantics</td><td data-label="How it comes back">Model reads files; application defines any search</td><td data-label="Reach for it when">You want a thin, client-owned mechanism and will build the rest</td></tr>
+          </tbody>
+        </table>
+        <p>Three differences explain most of the rest. The first is <strong>where the judgement lives</strong>: in Mem0's extraction and ranking, in Graphiti's entity and timestamp extraction, in Letta's agent and dreaming loop, in the schema and tools you configure for LangMem, or in the model's own decision to write and read a file. The second is <strong>what is treated as a fact worth keeping</strong>: a sentence, an edge plus evidence, a file, a document, arbitrary bytes. The third is <strong>how time is represented</strong>: as ranking metadata, as validity intervals on edges, as Git history, as dated records in a schema, or not at all.</p>
+        <p>This is also why published benchmark numbers should not be compared across these systems without care. Vendor results on LoCoMo or LongMemEval use different base models, prompts, retrieval budgets and judging; some are self-reported, and a memory benchmark tests retrieval accuracy more often than update correctness, provenance or deletion. The interesting measurement is not only “did it recall the right fact?” but also “did it say nothing when it should have abstained?”, “did it prefer the current value without losing the old one?” and “can a user see and delete what is stored?”.</p>
+
+        <h2 id="choose">Choosing a shape</h2>
+        <p>Start from the hardest sentence the memory will need to support six months from now. If it is “remember that I prefer concise answers”, almost anything works. If it is “tell me what we believed in April and why it changed”, the representation and update semantics matter more than the model embedded in the retriever.</p>
+        <ul>
+          <li><strong>Personal assistant or companion.</strong> Keep a small, human-editable core of stable preferences and active goals in context, and put the long tail of episodes and project facts behind retrieval. Letta's MemFS fits when you own an agent runtime and want inspectability; Mem0 fits when you want a bolt-on extraction memory; Zep earns its weight when the history of changing preferences and commitments is itself the product.</li>
+          <li><strong>Coding agent.</strong> The repository, tests and Git history are the source of truth; memory should hold conventions, past failures, and task hand-offs that cannot be read from the code. Letta's file approach (or the product equivalents such as <code>CLAUDE.md</code> and <code>AGENTS.md</code>) matches the shape of the work. Never let a stale note outvote the code or the tests.</li>
+          <li><strong>Customer support, sales, enterprise operations.</strong> CRM, billing, entitlements and tickets are the record; memory is the case timeline, promises and reusable resolutions. This is where multi-tenant isolation, role-based permissions, audit, retention and provenance are first-class, and where a shared temporal graph can be worth the cost. Do not put mutable account state into the model's free-text memory and call it truth.</li>
+          <li><strong>Long-running research or task agents.</strong> Most of what they need is task state: goal, plan, progress, decisions, open questions, evidence pointers and artefacts, with a raw event log and checkpoints for recovery. A vector store is secondary. Reflection is useful when it is validated against outcomes; unverified lessons become self-reinforcement.</li>
+          <li><strong>Building on LangGraph already.</strong> LangGraph's checkpointer and BaseStore are the storage primitives; LangMem's manager, tools and prompt optimiser are the write policy you can adopt. Expect to design namespaces, schemas and write triggers yourself. If you are not already in that ecosystem, its abstraction cost buys composability rather than convenience.</li>
+          <li><strong>Thin and client-owned.</strong> Anthropic's memory tool plus context editing is the smallest contract: files the model can edit, and a server that can clear old tool results and thinking from the window. You bring storage, search, provenance, tenancy and retention. It is a good fit when those must stay under your control, and a poor fit if you expected a managed memory layer.</li>
+        </ul>
+        <p>Across all six situations, a few rules survive. Keep the authoritative system outside memory. Give every durable item a source and a time. Prefer invalidation with history over silent overwrite. Keep the always-on core small. Make writes deliberate rather than a side effect of every turn. Decide who may read, edit and delete it. Then measure updates, abstention and deletion, not only recall.</p>
+
+        <h2 id="limits">Limits and adjacent systems</h2>
+        <p>This note has limits worth stating plainly. It is not an independent benchmark: I did not run the systems against each other, and no extracted sentence, edge, JSON record or file in the story came from a live run. They are illustrative reconstructions of documented behaviour. The documentation changes quickly; Mem0's current algorithm differs from its 2025 paper, Letta has moved from memory blocks to MemFS, and Zep v4 adds platform features beyond the open-source Graphiti engine. Treat the links below as the starting point for the current version. Vendor benchmark figures are not compared here, for the reasons above.</p>
+        <p>These five are also not the whole field. <strong>Cognee</strong> is a programmable knowledge-graph pipeline (extract, cognify, load) with graph and vector search; it is closer to a knowledge layer than to a per-user memory. <strong>A-MEM</strong> models notes after a Zettelkasten, with links that evolve as new memories arrive. <strong>MemoryOS</strong> explores a tiered short / mid / long-term memory with heat-based updates. <strong>HippoRAG and GraphRAG</strong> are graph retrieval over knowledge corpora — entity graphs, communities, graph walks or PageRank — which is knowledge memory in a broad sense, not user-preference memory. <strong>ChatGPT's memory</strong> is a product feature with saved memories, reference to chat history and background consolidation, documented at the product level rather than as an open architecture. <strong>Claude Code's CLAUDE.md and auto-memory</strong> are a product-level file-memory implementation. They are relatives with different centres of gravity, not omissions.</p>
+
+        <h2 id="closing">What I take from it</h2>
+        <p>Return to Lin Xia in July. A good memory system is not the one that has stored the most about her. It is the one that can say: this was true in April and is not true now; this changed on 25 April because of the partition migration; this is the episode where we learned it; this rule still holds on Wednesdays; and this is who wrote it down. If it cannot distinguish those things, a bigger context window will just hold more contradictions at once.</p>
+        <blockquote>The past is not the point. The point is which past still applies.</blockquote>
+        <p>Memory design is therefore less a storage choice than a theory of change. The five systems carry different theories. Mem0 says: keep the sentences, let relevance and time sort them. Graphiti says: keep the graph and the two clocks, let the old edge expire without disappearing. Letta says: let the agent edit its files, and keep the diffs. LangMem and LangGraph say: give the application state, a store and transformers, and let it define the schema. Anthropic says: give the model a notebook and a window, and make the application own everything around them. None is universally right; each makes a certain later question easy and another expensive. The useful question is not “how much can it remember?” but “what must it be able to say about a change?”</p>
+        <p class="article-end"><strong>Method /</strong> Sources are the public documentation and papers of Mem0, Zep / Graphiti, Letta / MemGPT, LangMem + LangGraph, and Anthropic's memory tool and context editing, read in December 2026; links are inline in the sections above. Lin Xia is a fictional person and her name is invented. Her story, the extracted memory strings, graph edges, JSON records and file contents are illustrative and were written by the author; they are not outputs from live API runs. No vendor benchmark numbers were independently reproduced. Figures were drawn for this note from the same public documentation, in English for this page and in Chinese for the mirror page. Writing was AI-drafted; sources and review are the author's.</p>
+      </article>
+
+
+      <div aria-hidden="true"></div>
+    </div>
+
+    <section class="next-note" aria-labelledby="next-title">
+      <div class="wrap">
+        <div>
+          <p>Related / Evaluation</p>
+          <h2 id="next-title">A third of the cost, seven dead ends</h2>
+        </div>
+        <a href="/en/blog/agent-harness-measured.html">
+          <span>Read next</span>
+          <span class="circle-arrow" aria-hidden="true">→</span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer article-footer">
+    <div class="footer-bottom wrap">
+      <span>© 2026 Norwin Yu</span>
+      <nav class="article-footer-links" aria-label="Footer">
+        <a href="/work/">Experiments</a>
+        <a href="/ai.html">Local</a>
+        <a href="/open-source.html">Open source</a>
+        <a href="/competitions.html">Competitions</a>
+        <a href="/en/blog/">Journal</a>
+        <a href="/about.html">About</a>
+      </nav>
+      <a href="/en/blog/">All notes <span aria-hidden="true">→</span></a>
+    </div>
+  </footer>
+</body>
+</html>

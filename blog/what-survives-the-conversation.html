@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Norwin Yu">
+  <title>对话之后，什么被记住 — Norwin Yu</title>
+  <meta name="description" content="用同一个三个月的故事，跑一遍 Mem0、Zep / Graphiti、Letta、LangMem + LangGraph 与 Anthropic 的记忆实现：它们留下什么、怎样处理旧值，以及后来能回答什么问题。">
+  <meta name="theme-color" content="#f7f5ef">
+  <meta name="color-scheme" content="light">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="对话之后，什么被记住 — Norwin Yu">
+  <meta property="og:description" content="五个记忆系统，一段故事；当事实改变时，各自留下了什么。">
+  <meta property="og:image" content="https://norwinyu.github.io/assets/img/agent-memory-01-story-zh.jpg">
+  <meta property="og:locale" content="zh_CN">
+  <link rel="alternate" hreflang="en" href="https://norwinyu.github.io/en/blog/what-survives-the-conversation.html">
+  <link rel="alternate" hreflang="zh-CN" href="https://norwinyu.github.io/blog/what-survives-the-conversation.html">
+  <link rel="canonical" href="https://norwinyu.github.io/blog/what-survives-the-conversation.html">
+  <link rel="alternate" hreflang="x-default" href="https://norwinyu.github.io/en/blog/what-survives-the-conversation.html">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="preload" href="/assets/fonts/inter-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/css/site.css">
+  <link rel="stylesheet" href="/assets/css/article.css">
+  <script src="/assets/js/site.js" defer></script>
+</head>
+<body class="article-page">
+  <a class="skip-link" href="#main">跳到正文</a>
+  <header class="site-header article-header" data-header>
+    <div class="header-inner wrap">
+      <a class="brand" href="/zh/" aria-label="Norwin Yu — 首页">
+        <span class="brand-mark" aria-hidden="true">N<span>Y</span></span>
+        <span class="brand-text"><strong>Norwin Yu</strong><small>AI 使用研究</small></span>
+      </a>
+      <nav class="article-nav" aria-label="文章导航">
+        <a href="/zh/work/">实验</a>
+        <a href="/zh/ai.html">本地</a>
+        <a href="/blog/" aria-current="page">日志</a>
+        <a href="/zh/about.html">关于</a>
+      </nav>
+      <a class="lang-switch" href="/en/blog/what-survives-the-conversation.html" hreflang="en">EN</a>
+      <span class="availability"><i aria-hidden="true"></i>开放研究交流</span>
+    </div>
+  </header>
+
+  <main id="main">
+    <header class="article-hero">
+      <div class="wrap">
+        <a class="back-link" href="/blog/"><span aria-hidden="true">←</span> 全部笔记</a>
+        <p class="article-kicker"><span class="is-accent">AI 系统</span><i aria-hidden="true"></i><span>智能体记忆</span><i aria-hidden="true"></i><span>实现笔记</span></p>
+        <h1>对话之后，<br><em>什么被记住。</em></h1>
+        <p class="article-deck">五个记忆系统，一个虚构用户，和三个月里由事实、反转与纠错组成的故事。区别不在能存什么，而在故事改变时，各自留下了什么。</p>
+        <p class="article-cn">Mem0 的事实、Zep 会失效的边、Letta 的 Git 记忆、LangMem 的两层、Anthropic 应用端的文件——以及它们各自让哪种提问成为可能。</p>
+        <div class="article-meta">
+          <span><i aria-hidden="true"></i>Norwin Yu</span>
+          <span>2026 年 12 月</span>
+          <span>23 分钟</span>
+          <span>研究笔记 / 23</span>
+        </div>
+        <p class="ai-disclosure">写作：AI 代写 · 素材与校对：Norwin Yu</p>
+      </div>
+    </header>
+
+    <div class="article-layout wrap">
+      <aside class="article-aside">
+        <p class="mono-label">目录</p>
+        <nav class="article-toc" aria-label="文章目录">
+          <a href="#lens">五个问题</a>
+          <a href="#mem0">Mem0</a>
+          <a href="#zep">Zep / Graphiti</a>
+          <a href="#letta">Letta</a>
+          <a href="#langmem">LangMem + LangGraph</a>
+          <a href="#anthropic">Anthropic</a>
+          <a href="#paths">同一句提问，五条路径</a>
+          <a href="#compare">真正的差异</a>
+          <a href="#choose">怎么选一个形状</a>
+          <a href="#limits">局限与相邻系统</a>
+          <a href="#closing">留下的判断</a>
+        </nav>
+        <dl class="article-aside-facts">
+          <div><dt>测试</dt><dd>一个用户，5 次会话</dd></div>
+          <div><dt>系统</dt><dd>5 种记忆实现</dd></div>
+          <div><dt>场景</dt><dd>示意，非实测</dd></div>
+          <div><dt>时间</dt><dd>文档读取于 2026-12</dd></div>
+        </dl>
+      </aside>
+
+      <article class="article-body">
+        <p>2026 年 4 月 10 日，林夏打开一个对话框，给助手一段很短的自我介绍。她在 Acme 的 billing 团队做后端，写 Go，住在杭州；团队的数据库还在 Postgres 15，计划第三季度升到 16。她希望回答先给结论，代码示例用 Python。</p>
+
+        <p>到七月，其中三件事已经变了。升级在 4 月 25 日被取消，卡在分区表迁移；她搬到了上海；一份迁移 checklist 因为漏了 rollback 被评审打回，下一版要求先写回滚、再写前滚。团队还在六月的一个周二定下规矩：周三不排发布。现在开一个新对话，有人问：林夏现在住哪，四月时呢？billing 的数据库现在是什么方案，四月时又是什么？上一次评审为什么被打回？周三能排发布吗？</p>
+
+        <p>需要这种连续性时，人们常想到五个记忆系统：Mem0、Zep / Graphiti、Letta、LangMem 搭配 LangGraph，以及 Anthropic 的 memory tool 与 context editing。这篇笔记用同一个故事把它们都跑一遍。它不是 benchmark：没有花 API key，也没有复现任何厂商榜单。它是截至 2026 年 12 月对公开文档的一次阅读。<strong>林夏是虚构人物：这个姓名和她的一切个人信息都是编造的</strong>，只用来把线索串起来。下文所有被抽取的句子、图里的边、JSON 记录和文件内容都是示意——真实 LLM 的输出不会逐字相同——但结构和策略选择是真实的。</p>
+
+        <figure class="article-figure">
+          <img decoding="async" src="/assets/img/agent-memory-01-story-zh.jpg" alt="从四月到六月的五次会话时间线，以及七月在新会话里提出的四个问题。" width="1400" height="830" loading="eager">
+          <figcaption><span>一个故事、五次会话、四个在新对话里提出的问题。</span><span>示意场景</span></figcaption>
+        </figure>
+
+        <table class="compare-table">
+          <thead><tr><th>时间</th><th>会话</th><th>发生了什么</th><th>为什么要紧</th></tr></thead>
+          <tbody>
+            <tr><td data-label="时间">04-10</td><td data-label="会话">S1</td><td data-label="发生了什么">姓名、杭州、Acme billing、Go；计划 Q3 把 Postgres 15 升到 16；先结论、Python 示例。</td><td data-label="为什么要紧">画像、项目事实、未来计划、回答风格。</td></tr>
+            <tr><td data-label="时间">04-25</td><td data-label="会话">S2</td><td data-label="发生了什么">升级取消，团队留在 Postgres 15，因为分区表迁移卡住了。</td><td data-label="为什么要紧">一个反悔的决定，以及必须和它绑定的原因。</td></tr>
+            <tr><td data-label="时间">05-18</td><td data-label="会话">S3</td><td data-label="发生了什么">搬到上海；默认时区 Asia/Shanghai。</td><td data-label="为什么要紧">一个不再为真、但对四月仍然有意义的旧值。</td></tr>
+            <tr><td data-label="时间">06-07</td><td data-label="会话">S4</td><td data-label="发生了什么">团队规则：周三不排发布。</td><td data-label="为什么要紧">一条持续生效的约束，而不是履历事实。</td></tr>
+            <tr><td data-label="时间">06-20</td><td data-label="会话">S5</td><td data-label="发生了什么">评审因缺少 rollback 步骤被打回；要求先写回滚再写前滚。会话里还有一段 40KB 的工具日志。</td><td data-label="为什么要紧">一条情节性的经验，以及大量可以被清掉的上下文。</td></tr>
+          </tbody>
+        </table>
+
+        <h2 id="lens">五个问题，而不是五个数据库</h2>
+        <p>语言模型在推理时只“记得”上下文窗口里的东西。记忆是窗口之外的机制：什么被写下来、存放在哪、怎样重新回来、发现错了以后怎么办。它看起来像对只读语料做 RAG，但记忆由它所描述的那段交互产生，因此必须处理修订、矛盾、归因和删除。</p>
+        <p>下面五个系统都在回答同样五个问题。大多数关于记忆的争论，争的其实是哪些答案由框架固定、哪些留给应用自己决定。</p>
+        <ol>
+          <li><strong>单位是什么。</strong>一条记忆是一句话、一条带时间的边和一个 Episode、目录里的一个文件、某个 namespace 下的 JSON 文档，还是模型写下的任意字节？</li>
+          <li><strong>谁来决定写。</strong>每轮之后的流水线、摄入用的 agent、对话中的主 agent、后台任务，还是模型自己调用工具？</li>
+          <li><strong>旧值怎么办。</strong>事实改变后，旧版本是保留并靠排序压低、带日期地标记失效、被覆盖但留下提交记录，还是完全听凭写入者？</li>
+          <li><strong>怎么取回。</strong>向量相似度、关键词、实体链接、图遍历、时间过滤、常驻文件、按 key 查找，还是模型自己决定打开什么？</li>
+          <li><strong>谁负责。</strong>谁付 token 和延迟的代价，谁决定哪些记忆进入 prompt，谁执行作用域和删除，谁为“记错了过去”负责？</li>
+        </ol>
+
+        <h2 id="mem0">Mem0：世界是一句句带时间的事实</h2>
+        <p>Mem0 站在应用和模型之间。一次有用的交流之后，应用把消息和作用域交给 <code>add</code>；下一次调用模型之前，再用查询和过滤条件调用 <code>search</code>。Mem0 返回排序后的记忆，由应用决定哪些放进 prompt。五个系统里它最接近即插即用：记忆单位是一句简短的事实，而不是文件树或状态机。</p>
+
+        <p>当前的 v3 算法比上一代刻意做得更简单。一次 LLM 调用从新消息里抽取可长期复用的事实；抽取前先查相关旧记忆，避免同一件事存两遍。用户说的话和 assistant 说出的事实都算数——如果助手确认了“机票已订好”，这条确认也可以成为记忆。抽取是 <strong>ADD-only</strong>：摄入过程中不覆盖、不删除。变的是新旧事实同时留存，并带上抽取时的时间上下文；哪一个更相关，交给检索阶段判断，而不是写入阶段。</p>
+
+        <p>抽取之后，冗余事实先去掉，每条记忆生成 embedding，再抽出实体——人名、地点、组织、产品、概念——并挂到记忆上。存储按查询方式分工。SQL 数据库保存事实和元数据，文档称它是每条记忆的真相来源；向量库存 embedding；实体库存抽出的实体，用来给共享实体较多的记忆加权。在 Mem0 Platform 上，这些实体和提到它们的记忆构成一张内置的图：节点是实体和记忆，按共现、共享上下文相连。它不是带类型的关系图，没有 schema 规定 Alice <em>管理</em> Bob。开源路径则移除了旧的外部 graph store 集成：检索是向量搜索，可加 reranker，再加实体重合加权。</p>
+
+        <figure class="article-figure">
+          <img decoding="async" src="/assets/img/agent-memory-02-mem0-zh.png" alt="Mem0：写路径从消息经一次 LLM 调用进入 SQL、向量与实体；读路径从搜索经四路信号到应用决定放进 prompt 的记忆。" width="1400" height="700" loading="lazy">
+          <figcaption><span>事实只抽取一次，再从四路信号里重新遇到它。</span><span>图 01 · Mem0 v3</span></figcaption>
+        </figure>
+
+        <p>在 Platform 上，<code>search</code> 把四路信号融合成一个 0 到 1 的分数：embedding 的语义相似、BM25 的关键词匹配、来自图的实体加权，以及时间信号——把写入时抽出的时间信息和查询里的时间意图相比。几个默认值值得知道，它们决定了系统的性格：<code>top_k</code> 默认 10（范围 1–1000），相似度阈值默认 0.1，rerank 默认关闭，需要时手动打开。返回结构仍是 memory、score、metadata、categories 和时间戳；阈值应当拿自己的问题集重新调。Platform 的 <code>add</code> 是异步的，会返回一个 event id；而 <code>user_id</code>、<code>agent_id</code>、<code>run_id</code> 和 metadata 这些过滤条件，是“记忆”与“把不同人的事混在一起”之间的唯一隔断。</p>
+
+        <p>把故事跑一遍，得到的是一堆干净的事实句。搬家可能抽出“林夏从杭州搬到上海”；取消升级可能抽出“团队留在 Postgres 15，因为分区表迁移被卡住”。因为算法只追加，旧的“计划升级到 Postgres 16”和“住在杭州”并没有消失。问“林夏现在住哪”，时间信号本该把新事实排得更前；问“四月时计划是什么”，旧记录也还在。但没有任何东西正式宣告旧事实失效：两条记忆若同时出现，模型得靠措辞和时间戳自己判断。要纠正或删除，应用得显式调用 <code>update</code> 或 <code>delete</code>，或者依赖过期设置。又因为默认抽取的是事实句，那段 review 原始日志不会被保存；<code>infer=False</code> 可以原样存输入，但代价是失去结构化抽取，否则应用得在别处保留原文。</p>
+
+        <p>版本在这里很重要。2025 年的论文和早期版本描述的是两次 LLM 调用、抽取与合并，并对最相似的旧记忆显式做 ADD / UPDATE / DELETE / NOOP 决策，还可以接外部图数据库。当前的 v3 文档描述的是单次 LLM、ADD-only 抽取、Platform 内置图记忆和混合检索。拿一张旧的 Mem0 架构图去对今天的 API，很容易困惑。</p>
+
+        <p><strong>来源 /</strong> <a href="https://docs.mem0.ai/core-concepts/how-it-works" target="_blank" rel="noopener">Mem0 工作原理</a> · <a href="https://docs.mem0.ai/migration/platform-v2-to-v3" target="_blank" rel="noopener">v3 迁移</a> · <a href="https://docs.mem0.ai/platform/features/graph-memory" target="_blank" rel="noopener">Graph Memory</a></p>
+
+        <h2 id="zep">Zep / Graphiti：事实会过期，历史不会</h2>
+        <p>Zep 和 Graphiti 押的是另一注。它们不把故事压平成互不相干的事实句，而是建立一张时序知识图谱。Graphiti 是开源引擎：实体与边的抽取、双时态模型、事实失效和混合检索都由它负责。Zep 是建立在它之上的托管 Context Graph，增加了 observations、跨 scope 的自动搜索与治理。在开源路径上，图本身就是记忆。</p>
+
+        <p>写入单位是一个 <strong>Episode</strong>：一次摄入事件，带正文、来源和 <code>reference_time</code>。Episode 可以是文本、<code>speaker: message</code> 形式的消息，或结构化 JSON。Episode 本身也是节点；摄入时抽出的每个实体都通过 <code>MENTIONS</code> 边指回它，这就是图的溯源方式。LLM 从 Episode 中抽实体和事实边；实体消解把新名字与已有节点、边匹配，避免“林夏”分裂成五个人；还可以声明自定义的实体类型和关系类型。边的名字最终是 <code>WORKS_AT</code>、<code>LIVES_IN</code>、<code>OWNS</code> 这样的标签。</p>
+
+        <p>事实活在边上，一条边同时带两条时间线。一条是世界的：这个事实何时为真、何时不再为真；另一条是系统的：系统何时记下它、何时把它标为失效。这是四个字段，不是两个：</p>
+        <table class="compare-table">
+          <thead><tr><th>字段</th><th>回答的问题</th></tr></thead>
+          <tbody>
+            <tr><td data-label="字段"><code>valid_at</code></td><td data-label="回答的问题">这个事实在世界上何时开始为真？</td></tr>
+            <tr><td data-label="字段"><code>invalid_at</code></td><td data-label="回答的问题">它何时不再为真？</td></tr>
+            <tr><td data-label="字段"><code>created_at</code></td><td data-label="回答的问题">系统何时创建这条边？</td></tr>
+            <tr><td data-label="字段"><code>expired_at</code></td><td data-label="回答的问题">系统何时把它标为失效？</td></tr>
+          </tbody>
+        </table>
+        <p>有效和失效时间由 Episode 的内容与 <code>reference_time</code> 推断。“Bob 在 Acme 工作”取 Episode 的参考时间；“Bob 一周前入职 Acme”会把 <code>valid_at</code> 往前推一周。新信息与旧边矛盾时，系统不删旧边，而是给旧边写 <code>invalid_at</code> 和 <code>expired_at</code>，把它留在历史里，再新增带自己有效期的边。于是“四月时为真吗”和“现在为真吗”成为两个可由过滤器直接回答的查询，而不必重读一段文字。</p>
+
+        <figure class="article-figure">
+          <img decoding="async" src="/assets/img/agent-memory-03-zep-zh.png" alt="有效期时间条：林夏在杭州与上海的居住区间、billing 在 Postgres 16 与 15 上的区间，下方解释四个时间戳字段。" width="1400" height="800" loading="lazy">
+          <figcaption><span>失效的条仍保留；日期过滤选出四月或现在的视图。</span><span>图 02 · Zep / Graphiti</span></figcaption>
+        </figure>
+
+        <p>放回林夏的故事，搬家给出两条横条：“住在杭州”在 5 月 18 日结束，“住在上海”一直到现在。数据库反转给出 4 月 10 日到 25 日的“计划升级到 Postgres 16”，以及从 4 月 25 日开始的“使用 Postgres 15”。“为什么取消”留在 Episode E2 里，隔着一条边也能顺着 mentions 追回原文。问当前状态，可以只取 <code>invalid_at</code> 为空的边；问 4 月 28 日，用日期过滤选出覆盖那一天的条；问 billing 和某个库、某个人怎么连在一起，可以从种子节点做广度优先遍历，把邻域收进来。</p>
+
+        <p>Graphiti 的检索是向量相似度、BM25、可选的 BFS 图遍历，默认用 RRF 融合；reranker 包括 MMR、cross-encoder、节点距离和 episode mentions。Graphiti 文档里的混合搜索没有 LLM 在环里做重排。Zep v4 增加了 <code>graph.get_context</code>（自动搜索）：跨事实、实体摘要、派生 observations 和 thread summaries 一起取，做跨 scope 的重排，再按 <code>max_characters</code> 打包成上下文块——默认 2,500，最大 50,000。它还能把“上周”这种相对时间解析成时间窗。Observations 是 Zep 平台的概念而非原始 Graphiti 的特性：从跨实体的事实簇中自动提炼出有证据支撑的持久模式，有新证据时重新生成，被取代时退役；它们只读，跟随图的变化。</p>
+
+        <p>代价是重。每个 Episode 都可能触发 LLM 抽取、实体消解和图维护；时间的准确性取决于来源的参考时间。如果所有问题都是“用户喜欢什么口吻”，这套机器在解决一个并不存在的问题。如果问题常常是“什么变了、何时变的、凭什么、我们之前怎么想”，那么其他系统留给读者去推理的部分，这张图已经替你做了。</p>
+
+        <p><strong>来源 /</strong> <a href="https://help.getzep.com/graphiti/getting-started/overview" target="_blank" rel="noopener">Graphiti 概览</a> · <a href="https://help.getzep.com/facts" target="_blank" rel="noopener">Facts</a> · <a href="https://help.getzep.com/searching-the-graph" target="_blank" rel="noopener">检索</a> · <a href="https://help.getzep.com/observations" target="_blank" rel="noopener">Observations</a></p>
+
+        <h2 id="letta">Letta：agent 自己改的 Git 记忆仓库</h2>
+        <p>Letta 从 agent 运行时那一侧切入。它当前的机制是 <strong>MemFS</strong>：每个 agent 各有一个由 Git 管理的记忆文件系统，投影到 agent 运行的机器上，成为真实的检出目录；agent 用普通的文件工具读写。记忆按路径寻址——标签为 <code>persona</code> 的记忆块投影为 <code>persona.md</code>，选一个标签就是选它住在哪里、是否留在上下文里。</p>
+
+        <p>目录结构本身就是策略。根目录下的文件每轮都加载进 system prompt：身份、持久的用户偏好、关键项目事实、工作流规则。带有自己 <code>MEMORY.md</code> 的子目录不进上下文，直到需要时；它的索引和名字是路标，供 agent 决定去打开哪个文件。文件是 Markdown，可带 YAML frontmatter 写名字与描述。记忆根目录下的 <code>skills/</code> 存放 agent 自己的 skill，随记忆一起版本化。这是在文件系统上实现渐进披露，而不是在检索器上。</p>
+
+        <figure class="article-figure">
+          <img decoding="async" src="/assets/img/agent-memory-04-letta-zh.png" alt="左侧是 Letta MemFS 的目录树；右侧列出每轮都在 prompt 里的根文件，以及按需读取的子目录文件。" width="1400" height="780" loading="lazy">
+          <figcaption><span>根文件每一轮都付费；子目录在自己的索引后面等着。</span><span>图 03 · Letta MemFS</span></figcaption>
+        </figure>
+
+        <p>默认情况下，MemFS 不带语义或向量索引。agent 用普通的文件搜索、读取工具找记忆。一个名为 <code>memfs-search</code> 的 mod 可以加关键词搜索，并通过 QMD 提供语义或混合搜索；对话历史搜索是另一条路（云端是 <code>letta messages search</code>，本地是全文本）。没有向量索引是刻意的：记录可读、可 diff、可改，agent 与笔记之间没有一个不透明的 chunk 排序层。代价是，能不能想起来取决于 agent 是否决定去看。</p>
+
+        <pre><code># human.md         （根文件：每轮都进 system prompt）
+- 林夏：Acme billing 后端；现居上海
+  2026-05-18 从杭州搬来；时区 Asia/Shanghai
+- 回答：先给结论；代码示例用 Python
+
+# projects/billing.md   （子目录：按需读取）
+- Postgres 15；2026-04-25 取消升级到 16
+- 卡点：分区表迁移</code></pre>
+
+        <p>写入就是提交。每次记忆编辑都会 commit 到 MemFS 仓库，换来版本历史、冲突解决，以及“已保存的记忆”和“未提交改动”之间清楚的边界。云端 agent 的 commit 会推回托管仓库，其他机器上的投影随后拿到；本地 agent 提交到当前机器的仓库，备份由自己负责。dreaming、memory doctor 这类记忆子 agent 用 git worktree 并发修改，不阻塞主 agent。多个云端 agent 还可以共享一个挂在各自 MemFS 旁边的 Git 仓库：用普通工具读写、commit、push，再 pull 对方的提交。</p>
+
+        <p>维护既靠后台代理，也有显式命令。<code>/init</code> 初始化或刷新当前项目的记忆；<code>/remember</code> 显式教一条经验，agent 决定它该放在哪并 commit；<code>/doctor</code> 审计放置位置、重复和 system prompt 的 token 占用；<code>/memory</code> 或 Web 的 Memory 视图让人直接查看文件、记忆图、提交历史和 diff；reorganize 流程会先备份仓库，再拆分大文件、合并重复项、重构层级。<strong>Dreaming</strong> 用后台子 agent 读最近的对话，提炼耐久的经验并更新记忆，不打断当前交流。它可以在完成若干步之后触发，也可以在上下文被压缩后触发；可选的复核会让 agent 再开一次后台对话，审查并修订拟议的记忆更新——花更多 token，且不会询问用户。Dreaming 不是另一个记忆库，它是 MemFS 的编辑。</p>
+
+        <p>在故事里，agent 可能把当前住址、时区和回答风格放在根目录的 <code>human.md</code>，把数据库现状与取消日期放在 <code>projects/billing.md</code>，把周三冻结放进 <code>preferences/release.md</code>，把 rollback 优先放进 <code>lessons/migration-checklist.md</code>。七月问数据库现状，读到索引、打开一个文件就能答。问“四月时计划是什么”就难一些：当前文件写的是 Postgres 15 和“已取消升级 16”，旧的表述可能只留在某次 Git 提交里。历史确实在，但没有内置的“按任意时点取回并自动送进 prompt”的机制。根文件要刻意保持精简，因为里面的每个 token 每轮都要付费。</p>
+
+        <p>还值得知道 MemFS 取代了什么。2023 年的 MemGPT 论文把模型比作操作系统：<em>主上下文</em>由系统指令、可编辑的 core memory blocks 和消息队列组成；<em>外部上下文</em>包括可搜索的历史（recall memory）和向量归档（archival memory）；agent 用工具在两者之间换页。Letta 随后把 memory blocks 做成了一等特性。但当前 Letta 文档把旧的 memory-block 和 shared-block API 列为 legacy，并说明所有 Letta agent 都使用 MemFS。今天还在流传的不少“Letta 架构图”仍画着 core、recall、archival；它们描述的是血统，不是 2026 年的默认实现。</p>
+
+        <p><strong>来源 /</strong> <a href="https://docs.letta.com/concepts/memfs" target="_blank" rel="noopener">MemFS</a> · <a href="https://docs.letta.com/configuration/memory" target="_blank" rel="noopener">记忆与 dreaming</a> · <a href="https://docs.letta.com/concepts/shared-memory" target="_blank" rel="noopener">共享记忆</a></p>
+
+        <h2 id="langmem">LangMem + LangGraph：state 不是记忆</h2>
+        <p>LangGraph 是运行有状态图的框架，LangMem 是插在它上面的一套记忆操作工具。它首先要求分清两个经常被混在一起的持久化问题。一个 <strong>thread</strong> 是一次对话：它的 state——消息列表，加上上传的文件、检索到的文档、生成的产物等任意自定义字段——由 <strong>checkpointer</strong> 持久化，通常在每一个 super-step 之后存一次快照。下一步开始时读回 state，所以同一个 <code>thread_id</code> 可以恢复、重放，或停下来等人介入。这是单次对话内部的连续性，不是跨对话的记忆。对话很长时仍然要做上下文管理：裁剪、摘要或过滤旧消息。</p>
+
+        <p><strong>BaseStore</strong> 是另一半：一个按 namespace 元组和 key 寻址的 JSON 文档长期存储。namespace 可以是 <code>("acme_corp", user_id, "code_assistant")</code>，可以分层、可以用模板从运行时配置生成，也可以接数据库后端。你可以按 key <code>get</code> 一份文档，用 <code>put</code> 写入新的，或者带查询和 metadata 过滤条件 <code>search</code>；可选的 embedding 索引会增加向量相似度检索。没有任何东西会被自动注入。图里的某个节点、一个 agent 工具或一个后台任务，得主动去取记忆，并把它放进 prompt。</p>
+
+        <figure class="article-figure">
+          <img decoding="async" src="/assets/img/agent-memory-05-langmem-zh.png" alt="两层结构：左边是 checkpointer 保存的 thread state 快照，右边是 BaseStore 的 namespace 记录和 LangMem 的写入路径。" width="1400" height="760" loading="lazy">
+          <figcaption><span>新 thread 从空 state 开始；跨 thread 的知识必须经过 Store。</span><span>图 04 · LangMem + LangGraph</span></figcaption>
+        </figure>
+
+        <p>LangMem 提供把对话变成 store 内容的那组操作。它的核心模式是 memory manager：接收一段或多段对话和当前记忆状态，让 LLM 决定如何扩展或整合，再返回更新后的记忆；store manager 负责落库、upsert 和删除。核心 API 不依赖任何存储，可以当纯函数用。LangMem 区分三类记忆，名字借自心理学，但在这里有具体的形状。<strong>Semantic</strong> 存事实和知识，有两种常见形态：<em>profile</em> 是一个整体更新的 JSON 文档，<em>collection</em> 是一条条独立记录。<strong>Episodic</strong> 保存过去的经历，常用字段有 observation、thoughts、action、result，让成功的经历以后能作为 few-shot 回来。<strong>Procedural</strong> 存 agent 该如何行动：prompt、persona、规则；prompt optimizer 可以从轨迹和反馈出发改写这些指令。</p>
+
+        <p>写入可以发生在两个地方。<strong>热路径</strong>上，agent 在对话中调用记忆工具来创建、更新、删除或搜索；改动立即生效、容易解释，但 agent 要分心，用户也要等。<strong>后台</strong>里，reflection 或 store manager 在对话结束后或空闲时运行：读对话和当前记忆状态，决定新增、更新、合并或删除哪些记忆，再把结果写回。它不占用户的等待时间，代价是更新滞后，并多一次模型调用。LangMem 把这个对比叫作有意识与下意识的形成。</p>
+
+        <p>在故事里，S1 的对话连同它的快照住在一个 thread id 下。到了七月，新 thread 的消息列表是空的；向 <code>("acme", "linxia")</code> 这个 namespace 查询，可能拿到一个写着上海与回答风格的 profile、一条记着当前与被否决计划的 billing 记录、一条关于迁移 checklist 的 episodic 记录，以及一份团队发布规则的程序性文档。至于“四月时我们计划什么”答不答得出，与其说取决于 LangGraph，不如说取决于 schema：原地覆盖的 profile 会忘掉四月，带日期的 collection 会把两边都留下。团队共享规则可以放进团队 namespace——前提是应用愿意暴露它——而 namespace 也正是隔离的来源。LangMem 和 LangGraph 把积木交给你，同时把策略留给你。</p>
+
+        <p><strong>来源 /</strong> <a href="https://langchain-ai.github.io/langmem/concepts/conceptual_guide/" target="_blank" rel="noopener">LangMem 概念指南</a> · <a href="https://docs.langchain.com/oss/python/concepts/memory" target="_blank" rel="noopener">LangGraph 记忆概览</a></p>
+
+        <h2 id="anthropic">Anthropic：写了，才算记住</h2>
+        <p>Anthropic 的 memory tool 和 context editing 是两件能力，把它们分开，理解就完成了一大半。<strong>Memory tool</strong>（<code>memory_20250818</code>）让 Claude 通过一个记忆文件目录在跨会话时存取信息。它在客户端实现：模型发出 tool_use，要求对 <code>/memories</code> 下的路径执行 <code>view</code>、<code>create</code>、<code>str_replace</code>、<code>insert</code>、<code>delete</code> 或 <code>rename</code>；应用执行这些操作，把结果作为 <code>tool_result</code> 返回。字节存在哪里由应用决定——本地磁盘、数据库、对象存储。Anthropic 不替模型保存记忆，这个工具也没有抽取流水线、embedding 索引或图。下一次会话要不要把同一个目录挂回去，同样由应用决定；不挂，文件虽然还在，却不会作为记忆进入模型。</p>
+
+        <figure class="article-figure">
+          <img decoding="async" src="/assets/img/agent-memory-06-anthropic-zh.png" alt="三栏：/memories 下的客户端文件、Claude 的 tool_use 循环，以及旧工具结果和思考块被清掉前后的上下文窗口。" width="1400" height="780" loading="lazy">
+          <figcaption><span>笔记本在应用里；被清掉的窗口在 API 里。</span><span>图 05 · Anthropic memory tool + context editing</span></figcaption>
+        </figure>
+
+        <p><strong>Context editing</strong> 在性质上是另一回事。它是服务端对当前会话上下文窗口的管理，当前文档给出两种策略。<code>clear_tool_uses_20250919</code> 在达到触发阈值后清掉较旧的工具结果；可以配置 token 阈值、保留最近多少次工具使用、至少清掉多少个、排除哪些工具，以及替换被清文本的 placeholder。<code>clear_thinking_20251015</code> 管理扩展思考块，需要启用 thinking。两者都不为以后保存任何东西，只是减少模型在一段长对话里要关注的内容；它们可以和 memory tool 搭配，因为分工不同：模型可以在旧工具输出被清掉之前，先把有用的结论写成笔记。</p>
+
+        <p>把故事放进这对工具。模型可能在 4 月 10 日创建 <code>/memories/user_profile.md</code>，五月改写住址那一行，反转发生后写 <code>/memories/projects/billing.md</code>，6 月 7 日之后再添一条周三发布的规则。四月的原计划还在不在，取决于它当时用的是 <code>str_replace</code>，还是追加了一行带日期的变更；工具本身没有“失效”的语义。S5 里，40KB 的 review 日志作为一个工具结果躺在上下文中。会话增长到超过设定阈值后，<code>clear_tool_uses</code> 可以清掉那条旧结果，<code>clear_thinking</code> 可以丢掉旧的思考块。如果模型之前把“先 rollback 再 forward”的教训写进了 <code>/memories/lessons/</code>，它还在磁盘上；如果没写，细节就没了。七月的新会话开始时，应用挂载目录，模型得自己决定去看。这里没有后台任务替它读聊天、更新画像。</p>
+
+        <p>这让 Anthropic 的路径成为最薄、最少预设的一种：一个文件工具的 schema，加上一个行为足够好的模型；存储、搜索、保留、路径校验、租户隔离和 prompt injection 防护都归应用。记忆文件是模型写的不可信数据，不是要执行的指令；网页或工具输出如果被写进记忆，就可能变成持久的注入。路径要防目录穿越和符号链接，用户应当能看到并删除被保存的内容。Claude Code 的 <code>CLAUDE.md</code> 和 auto memory 是另一套产品级的文件记忆设计，不是这个 API 能力。</p>
+
+        <p><strong>来源 /</strong> <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/memory-tool" target="_blank" rel="noopener">Memory tool</a> · <a href="https://platform.claude.com/cookbook/tool-use-memory-cookbook" target="_blank" rel="noopener">Memory 手册</a> · <a href="https://platform.claude.com/docs/en/build-with-claude/context-editing" target="_blank" rel="noopener">Context editing</a></p>
+
+        <h2 id="paths">同一句提问，五条路径</h2>
+        <p>拿同一个两段式问题来比路线：“林夏现在住哪？四月时呢？”只要喂过数据、也写对了，五个系统都能回答前半句。后半句才把它们分开。</p>
+        <table class="compare-table">
+          <thead><tr><th>系统</th><th>路径</th><th>可能出什么问题</th></tr></thead>
+          <tbody>
+            <tr><td data-label="系统">Mem0</td><td data-label="路径">把问题嵌入，加作用域过滤，融合语义、关键词、实体和时间信号；新旧两条事实都在，“现在”的时间意图应把上海抬高。</td><td data-label="可能出什么问题">两条事实可能一起浮出来，模型得自己调和；没有什么把杭州那条标成失效。</td></tr>
+            <tr><td data-label="系统">Zep / Graphiti</td><td data-label="路径">取当前有效边（<code>invalid_at</code> 为空）得到上海；在 4 月 28 日加日期过滤，选中当时有效的杭州边。</td><td data-label="可能出什么问题">有效期靠推断，取决于 Episode 的参考时间和抽取质量。</td></tr>
+            <tr><td data-label="系统">Letta</td><td data-label="路径">已在 prompt 里的根文件说上海；四月的值只有在文件里保留了历史，或 agent 去翻 Git 提交时才出现。</td><td data-label="可能出什么问题">答“现在”没问题；过去的状态在版本库里，不在可按 as-of 查询的索引里。</td></tr>
+            <tr><td data-label="系统">LangMem + LangGraph</td><td data-label="路径">新 thread 的 state 是空的；应用去用户的 namespace 里搜索，把记录注入 prompt。</td><td data-label="可能出什么问题">原地覆盖的 profile 忘掉四月；带日期的 collection 保留两边。Schema 决定结果。</td></tr>
+            <tr><td data-label="系统">Anthropic</td><td data-label="路径">应用挂载同一个 <code>/memories</code>；模型决定去 <code>view</code> 或读取 <code>user_profile.md</code>。</td><td data-label="可能出什么问题">文件被覆盖了，四月就没了；模型没保存或没去看，就完全没有记忆。</td></tr>
+          </tbody>
+        </table>
+        <p>只要每条流水线都喂到了，五个系统的“现在”会趋于一致。分歧从旧问题开始，再扩大到“为什么变”“那一天我们相信什么”“这是谁说的”“不知道的时候该怎么办”。而这些恰恰是记忆系统存在的理由。</p>
+
+        <h2 id="compare">真正的差异</h2>
+        <table class="compare-table">
+          <thead><tr><th>系统</th><th>单位与写入者</th><th>事实改变时</th><th>怎么取回</th><th>什么时候用它</th></tr></thead>
+          <tbody>
+            <tr><td data-label="系统">Mem0</td><td data-label="单位与写入者">抽取的事实；<code>add</code> 之后的流水线</td><td data-label="事实改变时">保留；新事实排前；删除要显式调用</td><td data-label="怎么取回">语义 + BM25 + 实体 + 时间，融合成一个分数</td><td data-label="什么时候用它">想低成本接入用户 / agent 事实</td></tr>
+            <tr><td data-label="系统">Zep / Graphiti</td><td data-label="单位与写入者">带时间的边 + Episode；摄入流水线</td><td data-label="事实改变时">带日期标记失效，保留历史</td><td data-label="怎么取回">向量 + BM25 + 可选图遍历，RRF，日期过滤</td><td data-label="什么时候用它">什么时候、是否、为什么很重要；需要历史和溯源</td></tr>
+            <tr><td data-label="系统">Letta</td><td data-label="单位与写入者">每个 agent 的 Git 仓库里的文件；agent 与后台 dreaming</td><td data-label="事实改变时">改当前文件并 commit；旧文本留在历史里</td><td data-label="怎么取回">根文件常驻；子目录靠索引按需读取</td><td data-label="什么时候用它">想要 agent 自己维护、可检查、有版本的记忆</td></tr>
+            <tr><td data-label="系统">LangMem + LangGraph</td><td data-label="单位与写入者">thread state + 带 namespace 的 JSON 记录；工具或 manager</td><td data-label="事实改变时">取决于 schema：覆盖、合并或保留多条</td><td data-label="怎么取回">checkpointer 恢复；Store 的 get / search / filter</td><td data-label="什么时候用它">已经在用 LangGraph，想要可组合的原语</td></tr>
+            <tr><td data-label="系统">Anthropic Memory Tool</td><td data-label="单位与写入者">应用存储里的文件；模型调用工具</td><td data-label="事实改变时">取决于模型怎么写；没有失效语义</td><td data-label="怎么取回">模型自己读文件；搜索由应用另加</td><td data-label="什么时候用它">想要最薄、由应用掌控的机制，并愿意自己搭其余部分</td></tr>
+          </tbody>
+        </table>
+        <p>三个差异解释了其余大部分。第一是<strong>判断住在哪里</strong>：在 Mem0 的抽取与排序里，在 Graphiti 的实体和时间抽取里，在 Letta 的 agent 和 dreaming 循环里，在你为 LangMem 设计的 schema 与工具里，或者在模型决定写、决定读一个文件的那一刻。第二是<strong>什么算值得留下的事实</strong>：一句话、一条带证据的边、一个文件、一份文档，还是任意字节。第三是<strong>时间怎么表示</strong>：当作排序用的元数据、当作边上的有效区间、当作 Git 历史、当作 schema 里带日期的记录，或者根本不表示。</p>
+        <p>这也是为什么各家公开的 benchmark 数字不能随手横比。厂商在 LoCoMo 或 LongMemEval 上的结果，用的基座模型、prompt、检索预算和评判方式都不一样；有些是自报的，而且记忆评测通常更擅长测“检索到了没有”，不太测更新正确率、来源和删除。值得测的不只是“该记的记住了吗”，还有“该拒答时拒答了吗”“新旧冲突时有没有偏好当前值、又没丢掉旧值”“用户能不能看见并删掉存下来的东西”。</p>
+
+        <h2 id="choose">怎么选一个形状</h2>
+        <p>从六个月后最难回答的那句话开始，而不是从存储引擎开始。如果那句话是“记住我喜欢简洁的回答”，几乎什么都行；如果那句话是“告诉我四月时我们相信什么、后来为什么改了”，表示方式和更新语义比检索器里用哪个模型更重要。</p>
+        <ul>
+          <li><strong>个人助手或陪伴。</strong>把稳定偏好和当前目标放在一块小而可编辑的常驻区域，把大量情节和项目事实放到检索后面。自己掌控 agent 运行时、想要可检查性，就用 Letta MemFS；只想给现有应用外挂一层抽取记忆，用 Mem0；当偏好和承诺的变化史本身就是产品的一部分时，Zep 的重量才值回票价。</li>
+          <li><strong>编码 agent。</strong>仓库、测试和 Git 历史是真相来源；记忆该放的是约定、过去的失败和无法从代码读出的任务交接。Letta 的文件方式——或产品化的 <code>CLAUDE.md</code>、<code>AGENTS.md</code>——和工作的形状相合。永远不要让一条过时的笔记压过代码和测试。</li>
+          <li><strong>客服、销售、企业流程。</strong>CRM、账单、权限和工单是记录；记忆是案件时间线、承诺和可复用的解决方案。这里租户隔离、基于角色的权限、审计、保留期限和溯源是一等需求，共享时序图可能值得那份成本。不要把多变的账户状态写成模型的自由文本记忆，再把它当真。</li>
+          <li><strong>长程研究或任务 agent。</strong>大部分需要的是任务状态：目标、计划、进度、决定、未决问题、证据指针和产物，加上原始事件日志与可恢复的 checkpoint。向量库是配角。反思只有在对照结果验证过之后才有用；未经核验的“教训”只会自我强化。</li>
+          <li><strong>已经在用 LangGraph。</strong>checkpointer 和 BaseStore 是存储原语，LangMem 的 manager、工具和 prompt optimizer 是可以采用的写入策略。要预期 namespace、schema 和写入触发都要自己设计。不在这个生态里时，它的抽象成本买的是可组合性，而不是省事。</li>
+          <li><strong>要薄，而且要由应用掌控。</strong>Anthropic 的 memory tool 加 context editing 是最小的合约：模型能改的文件，加上一个能清掉旧工具结果和思考的服务端窗口。存储、搜索、溯源、租户和保留都得自己带。如果这些必须掌握在自己手里，它很合适；如果你期待一个托管记忆层，它并不合适。</li>
+        </ul>
+        <p>无论是哪种情况，有几条规则是共通的：把权威系统留在记忆之外；给每条持久信息一个来源和一个时间；宁可带历史地标记失效，不要静默覆盖；常驻的部分要小；写入要有门槛，不要让它成为每一轮的副作用；先定谁可以读、改、删；评测时把更新、拒答和删除一起测，不只看召回。</p>
+
+        <h2 id="limits">局限与相邻系统</h2>
+        <p>这篇笔记有几个必须说清的局限。它不是独立评测：我没有让这些系统互相对打，故事里任何被抽出的句子、边、JSON 记录或文件都不来自真实运行，它们是对文档行为的示意性重建。文档也变很快：Mem0 当前算法已不同于 2025 年论文，Letta 从 memory blocks 走到 MemFS，Zep v4 的平台功能也超出了开源 Graphiti 引擎。请用下面的链接核对当前版本。出于前面的原因，这里不比较各家的 benchmark 数字。</p>
+        <p>这五个也不是全部。<strong>Cognee</strong> 是可编程的知识图流水线（extract、cognify、load），配图检索与向量搜索，更接近知识层而非每用户记忆。<strong>A-MEM</strong> 受 Zettelkasten 启发的笔记结构，记忆之间会随着新输入生成和演进链接。<strong>MemoryOS</strong> 探索短 / 中 / 长期的分层记忆与热度更新。<strong>HippoRAG、GraphRAG</strong> 是在知识语料上做图检索——实体图、社区、图游走或 PageRank——那是宽泛意义上的知识记忆，不是用户偏好记忆。<strong>ChatGPT 的记忆</strong>是产品功能，有保存的记忆、对聊天历史的引用和后台整合，公开程度停留在产品层而非开放架构。<strong>Claude Code 的 CLAUDE.md 和 auto-memory</strong> 是产品级的文件记忆实现。它们是重心不同的近亲，不是被遗漏的名字。</p>
+
+        <h2 id="closing">留下的判断</h2>
+        <p>回到七月的林夏。好的记忆系统不是存得最多的那个，而是能说出这些话的那个：这件事四月时为真，现在已经不真；它在 4 月 25 日因为分区表迁移而改变；我们是从这个 Episode 知道的；这条规则在周三仍然成立；这是当时写下来的人和来源。如果做不到这些，更大的上下文窗口只会同时装下更多矛盾。</p>
+        <blockquote>过去本身不是目的。真正的目的是判断哪一段过去仍然算数。</blockquote>
+        <p>所以记忆设计与其说是存储选择，不如说是一种变化的理论。Mem0 说：留下句子，让相关性和时间排序。Graphiti 说：留下图和两只时钟，让旧边过期但不消失。Letta 说：让 agent 改自己的文件，把 diff 留下。LangMem 和 LangGraph 说：给应用 state、store 和变换器，让它自己定义 schema。Anthropic 说：给模型一个笔记本和一个窗口，周围的一切由应用负责。没有哪一个普遍正确；每一个都让某种后来的问题变便宜，让另一种变贵。有用的问题不是“它能记多少”，而是“关于一次改变，它能说清什么”。</p>
+        <p class="article-end"><strong>方法 /</strong> 来源是 Mem0、Zep / Graphiti、Letta / MemGPT、LangMem + LangGraph，以及 Anthropic memory tool 与 context editing 的公开文档和论文，于 2026 年 12 月读取；链接见文中各节。林夏是虚构人物，姓名也是编造的；她的故事、被抽取的记忆句、图边、JSON 记录和文件内容都是为本文编写的示意，不是真实 API 的输出。没有复现任何厂商 benchmark 数字。配图是依据同一批公开文档为本文绘制的：英文页用英文图，中文页用中文图。本文由 AI 代写；来源与校对由作者完成。</p>
+      </article>
+
+
+      <div aria-hidden="true"></div>
+    </div>
+
+    <section class="next-note" aria-labelledby="next-title">
+      <div class="wrap">
+        <div>
+          <p>相关 / 评测</p>
+          <h2 id="next-title">三分之一的成本，七个反例</h2>
+        </div>
+        <a href="/blog/agent-harness-measured.html">
+          <span>读下一篇</span>
+          <span class="circle-arrow" aria-hidden="true">→</span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer article-footer">
+    <div class="footer-bottom wrap">
+      <span>© 2026 Norwin Yu</span>
+      <nav class="article-footer-links" aria-label="页脚">
+        <a href="/zh/work/">实验</a>
+        <a href="/zh/ai.html">本地</a>
+        <a href="/zh/open-source.html">开源</a>
+        <a href="/zh/competitions.html">竞赛</a>
+        <a href="/blog/">日志</a>
+        <a href="/zh/about.html">关于</a>
+      </nav>
+      <a href="/blog/">全部笔记 <span aria-hidden="true">→</span></a>
+    </div>
+  </footer>
+</body>
+</html>
