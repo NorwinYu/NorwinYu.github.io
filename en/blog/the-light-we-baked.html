@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Norwin Yu">
+  <title>The light we baked — Norwin Yu</title>
+  <meta name="description" content="A canal town in three.js and Blender Cycles, then a third web build that reads baked Cycles lighting: 22 ms down to about 8 ms per frame, closer to offline, at the cost of frozen light and 84 MB of lightmaps.">
+  <meta name="theme-color" content="#f7f5ef">
+  <meta name="color-scheme" content="light">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="The light we baked — Norwin Yu">
+  <meta property="og:description" content="A real-time water town that got closer to path tracing and about three times faster by storing the view-independent part of Cycles lighting in textures.">
+  <meta property="og:image" content="https://norwinyu.github.io/assets/img/demo-canal-town-baked.jpg">
+  <meta property="og:locale" content="en_US">
+  <link rel="alternate" hreflang="en" href="https://norwinyu.github.io/en/blog/the-light-we-baked.html">
+  <link rel="alternate" hreflang="zh-CN" href="https://norwinyu.github.io/blog/the-light-we-baked.html">
+  <link rel="canonical" href="https://norwinyu.github.io/en/blog/the-light-we-baked.html">
+  <link rel="alternate" hreflang="x-default" href="https://norwinyu.github.io/en/blog/the-light-we-baked.html">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="preload" href="/assets/fonts/inter-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/css/site.css">
+  <link rel="stylesheet" href="/assets/css/article.css">
+  <script src="/assets/js/site.js" defer></script>
+</head>
+<body class="article-page">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header article-header" data-header>
+    <div class="header-inner wrap">
+      <a class="brand" href="/index.html" aria-label="Norwin Yu — home">
+        <span class="brand-mark" aria-hidden="true">N<span>Y</span></span>
+        <span class="brand-text"><strong>Norwin Yu</strong><small>AI usage research</small></span>
+      </a>
+      <nav class="article-nav" aria-label="Article navigation">
+        <a href="/work/">Experiments</a>
+        <a href="/ai.html">Local</a>
+        <a href="/en/blog/" aria-current="page">Journal</a>
+        <a href="/about.html">About</a>
+      </nav>
+      <a class="lang-switch" href="/blog/the-light-we-baked.html" hreflang="zh-CN">中文</a>
+      <span class="availability"><i aria-hidden="true"></i>Open to research conversations</span>
+    </div>
+  </header>
+
+  <main id="main">
+    <header class="article-hero">
+      <div class="wrap">
+        <a class="back-link" href="/en/blog/"><span aria-hidden="true">←</span> All notes</a>
+        <p class="article-kicker"><span class="is-accent">Systems</span><i aria-hidden="true"></i><span>Rendering</span><i aria-hidden="true"></i><span>WebGL</span></p>
+        <h1>The light<br><em>we baked.</em></h1>
+        <p class="article-deck">One canal town, rendered three ways: three.js in the browser, Blender Cycles offline, and a web version that reads lighting Cycles already computed. Baking brought it closer to the offline frame and made it about three times faster. It also froze the light.</p>
+        <p class="article-cn">What baking buys, what it freezes, and what still separates a real-time scene from a traced one.</p>
+        <div class="article-meta">
+          <span><i aria-hidden="true"></i>Norwin Yu</span>
+          <span>December 2026</span>
+          <span>11 min</span>
+          <span>Research note / 24</span>
+        </div>
+        <p class="ai-disclosure">Writing: AI-drafted · Sources and review: Norwin Yu</p>
+      </div>
+    </header>
+
+    <div class="article-layout wrap">
+      <aside class="article-aside">
+        <p class="mono-label">Contents</p>
+        <nav class="article-toc" aria-label="Article contents">
+          <a href="#question">The question</a>
+          <a href="#town">One town, two renderers</a>
+          <a href="#gap">Where the gap lives</a>
+          <a href="#split">Split the light</a>
+          <a href="#bake">Two layers in a texture</a>
+          <a href="#result">What changed</a>
+          <a href="#limits">What it does not fix</a>
+          <a href="#lesson">What I take from it</a>
+        </nav>
+        <dl class="article-aside-facts">
+          <div><dt>Scene</dt><dd>372k triangles · 73 lanterns</dd></div>
+          <div><dt>Frame</dt><dd>1280×720 · 24 fps · 5 s</dd></div>
+          <div><dt>Cycles</dt><dd>64 samples · ~18 s/frame</dd></div>
+          <div><dt>Web</dt><dd>22 ms → ~8 ms/frame</dd></div>
+        </dl>
+      </aside>
+
+      <article class="article-body">
+        <p>One December afternoon I asked a question that is easy to answer badly: why do videos made in Blender look more real than a 3D scene running in a browser? Was it the GPU? The honest first answer was that both use one. What differs is what each frame is allowed to spend, and what the renderer chooses to do with that time.</p>
+
+        <p>Rather than leave it as an argument, we built the test. A small canal town: white walled houses with stepped gables on both banks, a stone arch bridge, an opera stage, willow trees, awning boats, and 73 lanterns. One procedural scene, two renderers, the same camera path. Then we took a further step: could the web version borrow the offline lighting without giving up its free camera? We baked the part of Cycles lighting that does not depend on where you stand, and compared the three versions.</p>
+
+        <p>The short result: the browser went from about 22 milliseconds per frame to about 8, and the picture moved visibly toward Cycles. The price is a frozen sun, 84 MB of extra textures, and a class of view-dependent effects that baking cannot touch. This is how that works.</p>
+
+        <h2 id="question">The question</h2>
+        <p>Calling one side “GPU rendering” and the other “CPU rendering” is the wrong split. The Cycles frames were rendered on an Apple M3 GPU through Metal; the browser frames were drawn by the same kind of GPU through WebGL. Cycles took about 18 seconds per frame. The web scene took about 22 milliseconds — roughly 800 times less time per frame.</p>
+
+        <p>Cycles is a path tracer. For each pixel it follows light paths through the scene: sun shadow passing under eaves, sky light partially blocked by the houses across the canal, light bouncing from one wall onto another, lanterns and lit windows acting as actual emitters, mist scattering and shadowing light in the air, reflections bending on rippled water, and motion blur across the exposure. It samples 64 paths per pixel, stops early below an adaptive threshold of 0.03, and denoises the result.</p>
+
+        <p>A real-time rasterizer draws triangles and approximates all of that. The sun is one directional light with a shadow map; the sky is an HDR environment image with no idea that houses exist, helped by screen-space ambient occlusion; lanterns become unshadowed point lights; lit windows only make their own panes bright; water uses a planar reflection plus normal-map ripples; mist is an analytic colour mixed by distance and height. Screen-space occlusion, bloom and AgX tone mapping finish the image. Each approximation is reasonable on its own. Together they give the familiar first impression of a web scene: shaded walls that are too bright and flat, lanterns that glow without lighting the wall beside them, water that sits a little grey.</p>
+
+        <h2 id="town">One town, two renderers</h2>
+        <p>The scene is deliberately particular: a stylised canal waterfront with an old street, the gateways, the horse-head walls, the stone bridge and the awning boats of a water town. It is an original procedural piece, not a measured reconstruction. The 372,000 triangles and 73 lanterns were generated by Blender scripts with numpy-made textures; the sun direction was calibrated and the sky baked to an HDR environment image. Both renderers load the same geometry, sky and sun.</p>
+
+        <p>The delivered comparison is five seconds: 120 frames at 24 frames per second, 1280×720. Cycles used 64 samples, an adaptive threshold of 0.03, a Metal GPU and OpenImageDenoise; the 120 frames took about 37 minutes. The web version is three.js in Chrome, captured frame by frame.</p>
+
+        <figure class="article-figure">
+          <img decoding="async" src="/assets/img/demo-canal-town-three-up.jpg" alt="Three renders of the same canal at frame 90: left, the unbaked three.js page is bright and flat; centre, the same page with baked lighting has darker shaded walls and warm lantern light; right, Blender Cycles has deeper contrast, clearer reflections and volumetric mist." width="2400" height="500" loading="eager">
+          <figcaption><span>Frame 90, left to right: web before baking · web with baked light · Cycles.</span><span>Same camera, 1280×720</span></figcaption>
+        </figure>
+
+        <p>At this frame the difference is already clear. The Cycles frame on the right has depth under the eaves, lanterns that warm the plaster around them, a dark falloff along the stone embankment, and mist that separates the near bank from the far bridge. The unbaked web frame on the left is brighter and flatter; its water is greyer and its willows glow evenly from edge to edge. The middle frame is the one this note is about.</p>
+
+        <h2 id="gap">Where the gap lives</h2>
+        <p>The losses are easiest to see one by one:</p>
+        <ul>
+          <li><strong>Occlusion.</strong> Sun and sky light reach shaded walls through approximations. Cycles knows that the roof blocks the sun and that the opposite house blocks much of the sky.</li>
+          <li><strong>Local light.</strong> In Cycles a lantern or a lit window is a real source that adds warm light and a soft shadow to whatever is near it. In the unbaked page its glow does not reach the wall.</li>
+          <li><strong>View-dependent transport.</strong> Reflections, sharp highlights, the thickness and shadowing of mist, and motion blur change with the viewing direction or over the exposure. These are the hard part to store.</li>
+        </ul>
+
+        <blockquote>A shadow belongs to the world; a reflection belongs to the view.</blockquote>
+
+        <h2 id="split">Split the light</h2>
+
+        <p>That sentence turned out to be the useful part. I had originally asked whether pre-rendering could make the web version faster, and whether that was possible only if the camera was fixed. The camera is not the obstacle. Most of what makes the offline frame convincing — soft shadow, bounce light, the lit wall beside a lantern — is a property of a point in the world, not of the direction you look at it from. Only the second group truly needs the camera.</p>
+
+        <p>There are other ways to spend the offline render in a web page. A pre-rendered video looks best but is locked to its camera. A set of 360-degree panoramas lets you turn your head at fixed points, not walk between them. Gaussian splatting gives a free camera and very convincing views, but it is a reconstruction project in its own right and, in practice, wants an NVIDIA training setup. Light baking is the least glamorous and the most incremental: keep the geometry, keep the free camera, and replace the diffuse lighting the page computes every frame with light that Cycles computed once. That is the version we implemented.</p>
+
+        <h2 id="bake">Two layers in a texture</h2>
+        <p>A bake is not a screenshot. The script, <code>bake_light.py</code>, asks Cycles for the diffuse irradiance arriving at each surface point — how much light from which direction would be reflected diffusely — and stores it where the web shader can read it. We split it into two layers:</p>
+        <ul>
+          <li><strong>Layer A: sun and sky.</strong> Direct sun with its shadows, sky light with the occlusion of the town, and diffuse bounce between walls. It lives in a 4096×4096 lightmap, 160 samples per texel.</li>
+          <li><strong>Layer B: lanterns and lit openings.</strong> Warm light from the 73 lanterns and the glowing windows and doors, in a separate 2048×2048 map at 320 samples per texel. Separate because the page can then keep the two kinds of light independent: the lantern layer has a brightness slider and can be turned down or off without touching daylight.</li>
+        </ul>
+
+        <p>Large surfaces — plaster walls, paving, roof tiles, timber, stone — get a new UV atlas for the bake. It holds 13,214 islands, uses 71% of the atlas and gives about 18 texels per metre in the camera area, or 5.6 centimetres per texel. Thin and small geometry is a poor fit for a rectangular atlas: window lattice, willow leaves, tree crowns. Those faces store their light per vertex corner instead, at 256 samples, and double-sided things such as leaves and boat awnings keep separate values for their two faces.</p>
+
+        <p>The final full bake took 548.3 seconds — a little over nine minutes — on the M3 GPU. The data is stored as RGB9E5, three channels packed into four bytes per texel, uncompressed: 67 MB for layer A and 17 MB for layer B. The unbaked model was 39.5 MB; adding the second UV set and the vertex light attributes grew <code>scene_baked.glb</code> to 57.5 MB. The geometry is the same.</p>
+
+        <p>On the web side, the baked meshes are loaded like any other glTF. A shader patch on the standard materials reads the two maps and the two vertex attributes and adds their light to the diffuse irradiance. When baking is on, the page disables the real sun, the shadow map, the lantern point lights and the screen-space ambient occlusion pass; it keeps sky reflection, bloom, tone mapping, the planar water reflection and the analytic mist. Sky reflection is dimmed in shade using the baked luminance, since the environment image knows nothing about the buildings, and a small directional term re-applies some of the normal-map relief that a per-texel lightmap cannot follow. Nothing else in the scene or camera logic changed.</p>
+
+        <p>We checked the values before the full run. In a smaller trial bake at frame 90, with fog turned off, Cycles wrote its diffuse-light pass from the camera position, and we compared it block by block with the light the web shader sampled. On plaster walls, embankment and bridge the ratio between the two was 0.93 to 1.03. The trial had shown one bank too bright and the other too dim; the final bake was made after correcting that. The formal bake was not followed by another numerical readback — only by the pictures and the frame-by-frame checks described below.</p>
+
+        <h2 id="result">What changed</h2>
+        <figure class="article-figure">
+          <img decoding="async" src="/assets/img/demo-canal-town-bake-pair.jpg" alt="Two web frames of the same canal at frame 90: left is the unbaked real-time render, with bright flat walls and grey water; right is the baked version, with deep shade under the eaves, warm lantern light on the plaster and darker water." width="1600" height="500" loading="lazy">
+          <figcaption><span>Web, before baking (left) and after (right).</span><span>Frame 90, same camera</span></figcaption>
+        </figure>
+
+        <p>With baking on, the browser stops drawing a sun shadow map and 73 lantern point lights, and stops running the screen-space occlusion pass. Diffuse light becomes a texture read. In a headless Chrome window of 1280×633 with the frame-rate cap disabled, the unbaked page ran at about 45 frames per second (22 milliseconds per frame); the baked page ran at 122 to 142 frames per second, about 8 milliseconds per frame. The camera is still completely free; the light, not the view, is fixed.</p>
+
+        <table class="compare-table">
+          <thead><tr><th>Measure</th><th>Web, before</th><th>Web, baked</th><th>Cycles</th></tr></thead>
+          <tbody>
+            <tr><td data-label="Measure">Time per frame</td><td data-label="Web, before">~22 ms</td><td data-label="Web, baked">~8 ms</td><td data-label="Cycles">~18 s</td></tr>
+            <tr><td data-label="Measure">Frame rate</td><td data-label="Web, before">~45 fps</td><td data-label="Web, baked">122–142 fps</td><td data-label="Cycles">—</td></tr>
+            <tr><td data-label="Measure">Scene data</td><td data-label="Web, before"><code>scene.glb</code>, 39.5 MB</td><td data-label="Web, baked"><code>scene_baked.glb</code>, 57.5 MB; lightmaps 67 + 17 MB</td><td data-label="Cycles">—</td></tr>
+            <tr><td data-label="Measure">Lighting</td><td data-label="Web, before">per frame: sun shadow map, 73 point lights, ambient occlusion</td><td data-label="Web, baked">diffuse light baked once in 548 s, then read from maps</td><td data-label="Cycles">64-sample path tracing every frame</td></tr>
+            <tr><td data-label="Measure">Camera</td><td data-label="Web, before">free</td><td data-label="Web, baked">free, with the light fixed</td><td data-label="Cycles">fixed path</td></tr>
+          </tbody>
+        </table>
+
+        <p>The time was moved, not deleted. Frame rate rose by a factor of about 2.7 to 3.2. The download grew from 39.5 MB to 57.5 MB plus 84 MB of raw lightmaps — roughly 3.6 times the model alone — and there is a one-time 548-second bake. That is the trade: interactive seconds per frame became precomputation, memory and bandwidth. For a fixed scene and changing viewpoint it is a good trade; it would be a bad default for a phone.</p>
+
+        <p>The picture followed the numbers. Shaded walls now darken as they should and show a gradient from the open eave into the shade; lanterns and windows cast visible orange light onto plaster and stone; willows no longer look self-luminous. The remaining difference from Cycles is still easy to see in the three-up image, and it is no longer mainly about shadowed walls.</p>
+
+        <p>Two implementation details are worth recording. The first full bake left a scattering of black and bright pixels on the willow leaves. Some leaf corners sat inside the branch geometry, and sampling the light there gave the wrong side of the leaf; changing the rule to take the median from the brighter side and rerunning the bake removed most of them. A handful remain, about five to eight single-pixel specks per frame. The other detail is the frame-rate measurement: it was taken after the first full bake. The final bake changed only the leaf-corner light values, not the geometry, so the rate was not measured again.</p>
+
+        <h2 id="limits">What it does not fix</h2>
+        <ul>
+          <li><strong>Fog is still an approximation.</strong> The web page mixes an analytic mist by view distance and height; it is uniform and has no volumetric shadow. Cycles' mist scatters and is itself shadowed. That is why the shaded left bank stays brighter and greyer in the baked frame; in a frame-90 luminance reading on a 0–1 scale, the left embankment was about 0.34 in the baked web image against 0.18 in Cycles.</li>
+          <li><strong>Water and highlights are still view-dependent.</strong> The web water is a planar reflection with normal-map ripples, not a rough, physically traced surface. A diffuse bake contains no sun highlight, and the sky reflection image does not know that houses block the sun, so sun glints on the paving disappear in baked mode. Cycles' water is darker, clearer and better reflected.</li>
+          <li><strong>The light is frozen.</strong> Moving the sun, changing the weather or moving an object means baking again. A moving object would not cast or receive the baked shadow correctly. Lanterns get one global brightness multiplier, not independent fixtures.</li>
+          <li><strong>The map has finite resolution.</strong> At 5.6 centimetres per texel, shadows soften when you get close. Vertex-lit thin surfaces are coarse along their length; each leaf has one brightness. Normal-map detail is approximated, not relit.</li>
+          <li><strong>It gets heavier before it gets lighter.</strong> The baked model plus raw lightmaps is about 141 MB before the sky and other assets. For a real deployment the maps would need compressed texture formats and demand loading; the raw files here are a test rig, not a shipping plan.</li>
+        </ul>
+
+        <p>What was verified is narrower than the pictures suggest. All 120 frames of each version were exported and checked for missing or corrupt frames, and adjacent-frame brightness varied smoothly, with a largest step of 0.63 on a 0–255 scale. The baked mode was checked in a browser for controls, errors and frame rate, but its free camera was only looked at from one angle; the unbaked path was the one re-exported and compared with the earlier delivery. The numeric light check above belongs to the small trial, not to the final bake.</p>
+
+        <h2 id="lesson">What I take from it</h2>
+        <p>Two lessons. First, realism is an accounting exercise. An offline render looks the way it does because it is allowed to spend about 800 times longer on every frame, and it spends that time following light rather than imitating it. There is no single button that closes the gap: the gap is the bill.</p>
+
+        <p>Second, the bill can be moved. The baked page is both closer to Cycles and faster because a large part of what makes the offline frame convincing is independent of the camera. Soft shadow, sky occlusion, bounce between walls, warm lantern light on plaster — pay for these once in the offline renderer, store the result, read it at runtime. What remains in the per-frame budget is the part that actually depends on the view: reflections, highlights, mist seen from a new angle, motion. Real-time and offline are not two camps; they are two places to pay.</p>
+
+        <p>That does not make baking a universal upgrade. It is a bet that the light will stay put. For a static sunset and a wandering camera, this five-second clip is close to the best case, and the bet pays: the image moved toward Cycles while the frame rate rose. Let the hour change, let a boat move, or ask for a mirror and a ray-traced glint, and the same page falls back on its approximations. The next things I would work on are not a larger atlas; they are the two effects that still move — water and mist.</p>
+
+        <p class="article-end"><strong>Method /</strong> Built on 20 December 2026 for this note. The scene is an original procedural canal town, not a measured reconstruction; 372,000 triangles and 73 lanterns come from the build log. Blender 5.3.0 rendered with Cycles on the Metal GPU: 64 samples, adaptive threshold 0.03, OpenImageDenoise, 1280×720, 24 fps, 120 frames; the log records about 37 minutes. The web version is three.js 0.187 with Vite, captured in headless Chrome. Frame rates were measured in a 1280×633 headless window with the frame cap disabled: about 45 fps unbaked and 122–142 fps baked, before the final re-bake changed leaf-corner light values only; not re-measured. Lightmaps: layer A 4096² at 160 samples per texel, layer B 2048² at 320, vertex corners 256, RGB9E5, 548.3 seconds total on the M3 GPU. Numerical check: in a small trial bake at frame 90 without fog, Cycles' diffuse-light pass and the web-sampled values agreed within 0.93–1.03 on plaster, embankment and bridge; the final bake was checked visually and by frame-by-frame brightness only. All frames shown are frame 90; each version has 120 frames. Written by AI from the project logs and session record; facts, choices and review by Norwin Yu.</p>
+      </article>
+
+      <div aria-hidden="true"></div>
+    </div>
+
+    <section class="next-note" aria-labelledby="next-title">
+      <div class="wrap">
+        <div>
+          <p>Related / Local</p>
+          <h2 id="next-title">Blender is an asset compiler</h2>
+        </div>
+        <a href="/en/blog/blender-as-compiler.html">
+          <span>Read the other Blender note</span>
+          <span class="circle-arrow" aria-hidden="true">→</span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer article-footer">
+    <div class="footer-bottom wrap">
+      <span>© 2026 Norwin Yu</span>
+      <nav class="article-footer-links" aria-label="Footer">
+        <a href="/work/">Experiments</a>
+        <a href="/ai.html">Local</a>
+        <a href="/open-source.html">Open source</a>
+        <a href="/competitions.html">Competitions</a>
+        <a href="/en/blog/">Journal</a>
+        <a href="/about.html">About</a>
+      </nav>
+      <a href="/en/blog/">All notes <span aria-hidden="true">→</span></a>
+    </div>
+  </footer>
+</body>
+</html>
