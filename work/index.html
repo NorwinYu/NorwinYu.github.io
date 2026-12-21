@@ -83,7 +83,7 @@
         <p class="section-kicker">Experiments / 2026</p>
         <h1>Experiments in code.</h1>
         <p class="page-lede">Games are one probe, coding tools are another, and the rig itself is the third. All of them test how far an LLM can carry a real production pipeline — generated assets, code, UI, verification and deployment — and where a human still has to intervene.</p>
-        <div class="page-meta"><span><i></i>08 game probes</span><span>02 comparisons</span><span>06 coding tools</span><span>05 workloads</span><span>Live / source linked</span></div>
+        <div class="page-meta"><span><i></i>09 game probes</span><span>02 comparisons</span><span>06 coding tools</span><span>05 workloads</span><span>Live / source linked</span></div>
       </div>
     </header>
 
@@ -105,6 +105,7 @@
           <caption class="sr-only">Experiment map: projects and the variable each one tests</caption>
           <thead><tr><th scope="col">Experiment</th><th scope="col">What it tests</th><th scope="col">Model</th><th scope="col">Leverage</th></tr></thead>
           <tbody>
+            <tr><th scope="row">余烬之钟</th><td data-label="Tests">Story-complete 3D adventure in one file</td><td data-label="Model">GPT 6.3 Astra</td><td data-label="Leverage">Procedural Three.js world; Web Audio synthesis; Playwright suites</td></tr>
             <tr><th scope="row">铸星</th><td data-label="Tests">Open-world action loop</td><td data-label="Model">Fable 5.2 design · Opus 5.5 core · MiniMax M4 bulk</td><td data-label="Leverage">Code/systems; generated mechs and weather; trailer pipeline</td></tr>
             <tr><th scope="row">魔都夜行</th><td data-label="Tests">OSM city plus a night simulation</td><td data-label="Model">DeepSeek Flash → Fable 5.2 + Opus 5.5</td><td data-label="Leverage">Code/systems; OSM pipeline; single-file build</td></tr>
             <tr><th scope="row">青云渡</th><td data-label="Tests">Open-world 3D shipped as two files</td><td data-label="Model">Fable 5.2 + Opus 5.5</td><td data-label="Leverage">Code/systems/UI; runtime-generated art and audio; node:test</td></tr>
@@ -149,11 +150,34 @@
     </section>
 
     <div class="wrap section-head work-section-head">
-      <div class="section-heading"><p class="section-kicker">01 / Game probes</p><h2>Fourteen game builds, eight deep probes.</h2></div>
-      <p class="section-intro">Eight detailed game probes here; six more builds are paired in Comparisons below.</p>
+      <div class="section-heading"><p class="section-kicker">01 / Game probes</p><h2>Fifteen game builds, nine deep probes.</h2></div>
+      <p class="section-intro">Nine detailed game probes here; six more builds are paired in Comparisons below.</p>
     </div>
 
     <div class="wrap">
+      <article class="work-case" id="ashen-hour">
+        <div class="work-case-media"><img decoding="async" src="../assets/img/demo-ashen-hour-case.jpg" alt="The Ashen Hour VI: a cloaked traveller on a lantern-lit fog harbor street in autumn." width="1280" height="800" loading="eager"></div>
+        <div class="work-case-copy">
+          <h2>余烬之钟 VI <span>The Ashen Hour / single-file 3D adventure</span></h2>
+          <p>A single-player third-person 3D magic adventure delivered as one offline HTML file. An obituary in Fog Harbor starts a journey across the southern land, a returning-tide inn, the mirror-tide peaks, eight islands, six coasts and a three-act fleet campaign — six spell schools, elemental reactions and a limited rewind.</p>
+          <ul>
+            <li>Story-complete from a new game to the credits: 8 regions, 32 places and 52 routes on the southern land, plus eight islands, five coast missions, a three-act fleet battle and a separate 3D inn interior.</li>
+            <li>One ~16 MiB HTML file: 20 WebP illustrations inlined, Three.js r187, and a score and all effect sounds synthesized at run time with Web Audio. No CDN, no runtime requests; saves live in localStorage with JSON export.</li>
+            <li>67 ES modules bundled with esbuild; 23 Playwright suites cover release boot, saves, combat, the inn, islands, coasts, the fleet battle, lighting, camera, gamepad and frame pacing.</li>
+            <li>Limits: desktop Chrome first, no voice performance or multiplayer, most houses are facades only; the file is ~16 MiB and the first visit compiles shaders.</li>
+          </ul>
+          <dl class="work-specs">
+            <div><dt>Scope</dt><dd>8 regions · 32 places · 52 routes</dd></div>
+            <div><dt>Model</dt><dd>GPT 6.3 Astra</dd></div>
+            <div><dt>Build</dt><dd>esbuild · one 16 MiB HTML · Pages from CI</dd></div>
+            <div><dt>Stack</dt><dd>Three.js r187 · WebGL2 · Web Audio</dd></div>
+            <div><dt>Assets</dt><dd>20 WebP · 8 screenshots · Blender head mesh</dd></div>
+            <div><dt>Tests</dt><dd>23 browser suites · Playwright</dd></div>
+          </dl>
+          <div class="work-links"><a href="https://norwinyu.github.io/the-ashen-hour/" target="_blank" rel="noopener">Play online <span aria-hidden="true">↗</span></a><a href="https://github.com/NorwinYu/the-ashen-hour" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a></div>
+        </div>
+      </article>
+
       <article class="work-case" id="starforge">
         <div class="work-case-media"><img decoding="async" src="../assets/img/demo-starforge-case.jpg" alt="Starforge: a twelve-metre mech beside an outpost on a frozen plain, with a ringed planet overhead." width="1280" height="800" loading="eager"></div>
         <div class="work-case-copy">

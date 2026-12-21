@@ -3316,9 +3316,10 @@ html {
   transform: translate(2px, -2px);
 }
 
-/* Two skill sites close the row side by side, each taking half the four-column grid. */
+/* The two skill sites close the row. They now sit one-per-column so the
+   demoted games above them do not leave a half row. */
 .also-card.also-skill-half {
-  grid-column: span 2;
+  grid-column: span 1;
   grid-template-columns: 84px minmax(0, 1fr);
   align-items: center;
 }

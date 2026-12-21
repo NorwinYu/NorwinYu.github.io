@@ -83,7 +83,7 @@
         <p class="section-kicker">实验 / 2026</p>
         <h1>代码里的实验。</h1>
         <p class="page-lede">游戏是一组探针，编程工具是另一组，机器本身是第三组。它们都在问同一条真实的生产管线——生成素材、代码、UI、验证和部署——LLM 能推多远，以及人还必须在哪一步介入。</p>
-        <div class="page-meta"><span><i></i>08 个游戏探针</span><span>02 组对比</span><span>06 个编程工具</span><span>05 类工作负载</span><span>在线 / 附源码</span></div>
+        <div class="page-meta"><span><i></i>09 个游戏探针</span><span>02 组对比</span><span>06 个编程工具</span><span>05 类工作负载</span><span>在线 / 附源码</span></div>
       </div>
     </header>
 
@@ -105,6 +105,7 @@
           <caption class="sr-only">实验地图：各项目及其被测的那个变量</caption>
           <thead><tr><th scope="col">实验</th><th scope="col">测什么</th><th scope="col">模型</th><th scope="col">杠杆</th></tr></thead>
           <tbody>
+            <tr><th scope="row">余烬之钟</th><td data-label="测什么">装进一个文件的可通关 3D 冒险</td><td data-label="模型">GPT 6.3 Astra</td><td data-label="杠杆">程序化 Three.js 世界；Web Audio 合成；Playwright 套件</td></tr>
             <tr><th scope="row">铸星</th><td data-label="测什么">开放世界的动作循环</td><td data-label="模型">Fable 5.2 设计 · Opus 5.5 核心 · MiniMax M4 大量编写</td><td data-label="杠杆">代码/系统；程序化机甲与天气；宣传片流水线</td></tr>
             <tr><th scope="row">魔都夜行</th><td data-label="测什么">OSM 城市 + 一夜模拟</td><td data-label="模型">DeepSeek Flash → Fable 5.2 + Opus 5.5</td><td data-label="杠杆">代码/系统；OSM 管线；单文件构建</td></tr>
             <tr><th scope="row">青云渡</th><td data-label="测什么">无外部素材的开放世界 3D</td><td data-label="模型">Fable 5.2 + Opus 5.5</td><td data-label="杠杆">代码/系统/UI；运行时生成美术与音频；node:test</td></tr>
@@ -149,11 +150,34 @@
     </section>
 
     <div class="wrap section-head work-section-head">
-      <div class="section-heading"><p class="section-kicker">01 / 游戏探针</p><h2>14 个游戏构建，8 个深度切片。</h2></div>
-      <p class="section-intro">这里详细写 8 个游戏切片；另外 6 个构建放在下面的对比里。</p>
+      <div class="section-heading"><p class="section-kicker">01 / 游戏探针</p><h2>15 个游戏构建，9 个深度切片。</h2></div>
+      <p class="section-intro">这里详细写 9 个游戏切片；另外 6 个构建放在下面的对比里。</p>
     </div>
 
     <div class="wrap">
+      <article class="work-case" id="ashen-hour">
+        <div class="work-case-media"><img decoding="async" src="/assets/img/demo-ashen-hour-case.jpg" alt="余烬之钟 VI：秋日灯笼照亮的雾港街道，披斗篷的旅人。" width="1280" height="800" loading="eager"></div>
+        <div class="work-case-copy">
+          <h2>余烬之钟 VI <span>The Ashen Hour / 单文件 3D 冒险</span></h2>
+          <p>一个装进离线 HTML 文件的单人第三人称 3D 魔法冒险。雾港的一封讣告引出横跨南陆、回潮客栈、镜潮群峰、八岛、六岸与三幕舰队会战的旅程；六系法术、元素反应与有限的时间回溯构成探索与战斗。</p>
+          <ul>
+            <li>故事可以从新游戏一路走到结算：南陆 8 个区域、32 个地点、52 条连接路线，另有八岛、五处六岸任务、三幕舰队会战与独立的 3D 客栈内景。</li>
+            <li>单文件约 16 MiB：20 张 WebP 插画内联、Three.js r187，音乐与音效全部由 Web Audio 实时合成；无 CDN、运行时无请求，存档在 localStorage 并可导出 JSON。</li>
+            <li>67 个 ES 模块经 esbuild 打包；23 个 Playwright 浏览器套件覆盖启动、存档、战斗、客栈、八岛、六岸、会战、光照、镜头、手柄与帧时间。</li>
+            <li>限制：先面向桌面 Chrome，没有语音演出与多人模式，多数民居只有外观；单文件约 16 MiB，首次进入要编译着色器。</li>
+          </ul>
+          <dl class="work-specs">
+            <div><dt>规模</dt><dd>8 区 · 32 个地点 · 52 条路线</dd></div>
+            <div><dt>模型</dt><dd>GPT 6.3 Astra</dd></div>
+            <div><dt>构建</dt><dd>esbuild · 单文件 16 MiB · CI 发布 Pages</dd></div>
+            <div><dt>技术栈</dt><dd>three.js r187 · WebGL2 · Web Audio</dd></div>
+            <div><dt>素材</dt><dd>20 张 WebP · 8 张截图 · Blender 头模</dd></div>
+            <div><dt>测试</dt><dd>23 个浏览器套件 · Playwright</dd></div>
+          </dl>
+          <div class="work-links"><a href="https://norwinyu.github.io/the-ashen-hour/" target="_blank" rel="noopener">在线试玩 <span aria-hidden="true">↗</span></a><a href="https://github.com/NorwinYu/the-ashen-hour" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a></div>
+        </div>
+      </article>
+
       <article class="work-case" id="starforge">
         <div class="work-case-media"><img decoding="async" src="/assets/img/demo-starforge-case.jpg" alt="铸星：冰原上据点旁的十二米机甲，头顶是带环行星。" width="1280" height="800" loading="eager"></div>
         <div class="work-case-copy">
