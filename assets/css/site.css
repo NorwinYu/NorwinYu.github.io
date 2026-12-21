@@ -1857,6 +1857,7 @@ body {
 }
 
 .home-work-media {
+  position: relative;
   aspect-ratio: 16 / 9.4;
   overflow: hidden;
   border-bottom: 1px solid var(--line);
@@ -1872,6 +1873,49 @@ body {
 
 .home-work-card:hover .home-work-media img {
   transform: scale(1.02);
+}
+
+/* Hover preview: a short loop is fetched only after the pointer rests on a
+   card (site.js), laid over the still, and fades back to the still on leave.
+   Without JS, hover, or with reduced motion, the image is all there is. */
+.home-work-preview {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s var(--ease);
+}
+
+.home-work-card.is-previewing .home-work-preview {
+  opacity: 1;
+}
+
+.home-work-progress {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  background: rgba(24, 22, 18, 0.28);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s var(--ease);
+}
+
+.home-work-progress i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+
+.home-work-card.is-previewing .home-work-progress {
+  opacity: 1;
 }
 
 .home-work-body {
@@ -3549,6 +3593,11 @@ html {
     opacity: 1;
     transform: none;
     transition: none;
+  }
+
+  .home-work-preview,
+  .home-work-progress {
+    display: none;
   }
 }
 

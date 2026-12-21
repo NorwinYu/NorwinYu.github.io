@@ -238,6 +238,74 @@
     window.location.replace("/zh/404.html");
   }
 
+  /* Hover previews on the featured experiment cards. The still image is the
+     whole page: no video is requested until a hover has been held for a beat,
+     then only one small silent clip loads and plays in place of the still.
+     Reduced-motion, data-saver and touch visitors are left with the image. */
+  function initWorkPreviews() {
+    var cards = $all(".home-work-card");
+    if (!cards.length || prefersReducedMotion()) return;
+    if (!window.matchMedia || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    var connection = navigator.connection;
+    if (connection && connection.saveData) return;
+    if (window.matchMedia("(prefers-reduced-data: reduce)").matches) return;
+
+    var active = null;
+    var enterTimer = 0;
+
+    function stop(card) {
+      card.classList.remove("is-previewing");
+      var clip = $("video.home-work-preview", card);
+      if (clip) clip.pause();
+      if (active === card) active = null;
+    }
+
+    cards.forEach(function (card) {
+      var clip = $("video.home-work-preview", card);
+      if (!clip) return;
+      var bar = $(".home-work-progress i", card);
+
+      function start() {
+        if (active && active !== card) stop(active);
+        if (!clip.getAttribute("src")) {
+          var source = clip.getAttribute("data-src");
+          if (!source) return;
+          clip.setAttribute("src", source);
+          clip.load();
+        }
+        clip.muted = true;
+        active = card;
+        var playing = clip.play();
+        if (playing && typeof playing.catch === "function") {
+          playing.catch(function () { stop(card); });
+        }
+      }
+
+      card.addEventListener("pointerenter", function (event) {
+        if (event.pointerType === "touch") return;
+        window.clearTimeout(enterTimer);
+        enterTimer = window.setTimeout(start, 140);
+      });
+
+      card.addEventListener("pointerleave", function () {
+        window.clearTimeout(enterTimer);
+        stop(card);
+      });
+
+      clip.addEventListener("playing", function () { card.classList.add("is-previewing"); });
+      clip.addEventListener("timeupdate", function () {
+        if (bar && clip.duration > 0) {
+          bar.style.transform = "scaleX(" + (clip.currentTime / clip.duration).toFixed(3) + ")";
+        }
+      });
+      clip.addEventListener("error", function () { stop(card); });
+    });
+
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden && active) stop(active);
+    });
+  }
+
   function init() {
     initHeader();
     initMenu();
@@ -247,6 +315,7 @@
     initReadingProgress();
     initTocActive();
     initRig();
+    initWorkPreviews();
     initNotFound();
   }
 
